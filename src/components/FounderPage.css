@@ -49,3 +49,28 @@
     margin: 0 auto;
   }
 }
+
+.founder-more {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.founder-more-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.founder-more-grid a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.founder-more-grid h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+}
+
+.founder-more-grid p {
+  margin: 0;
+  color: var(--muted);
+}

@@ -12,3 +12,11 @@
   margin-top: 0;
   font-size: 1.2rem;
 }
+
+/* A full-height tap target instead of a bare text link. */
+.repair-path-card a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}

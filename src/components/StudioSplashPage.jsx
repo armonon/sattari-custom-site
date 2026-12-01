@@ -88,7 +88,9 @@ export default function StudioSplashPage() {
 
       <header className="container studio-splash-hero">
         <p className="eyebrow">Sattari Studio · Woodland Hills</p>
-        <h1>Record it. Produce it. Rehearse it.</h1>
+        <h1>
+          <span>Record it.</span> <span>Produce it.</span> <span>Rehearse it.</span>
+        </h1>
         <p className="studio-splash-lead">
           Record your instrument or your voice, produce songs with us, or book our small rehearsal
           room. Everything for getting a song from idea to finished, in one place in Woodland Hills.

@@ -30,6 +30,25 @@ const founderFaqs = [
   },
 ];
 
+const moreLinks = [
+  {
+    to: '/services/recording-studio-rental-los-angeles',
+    title: 'Studio',
+    body: 'Record your instrument or voice, or rehearse.',
+  },
+  {
+    to: '/services/music-lessons-los-angeles',
+    title: 'Classes',
+    body: 'Guitar and drum classes.',
+  },
+  {
+    to: '/services/instrument-repair-los-angeles',
+    title: 'Repair',
+    body: 'Restore, customize or adjust your instrument.',
+  },
+  { to: '/shop', title: 'Shop', body: 'Instruments, cymbals, sticks and accessories.' },
+];
+
 export default function FounderPage() {
   return (
     <section className="section page-header-offset services-shell founder-shell">
@@ -169,14 +188,16 @@ export default function FounderPage() {
         }
       />
 
-      <section className="container category-local-help">
-        <h2>More from Sattari Music</h2>
-        <nav aria-label="Sattari Music">
-          <Link to="/services/instrument-repair-los-angeles">Repair and restoration</Link>
-          <Link to="/services/music-lessons-los-angeles">Guitar and drum classes</Link>
-          <Link to="/services/recording-studio-rental-los-angeles">Studio and rehearsal room</Link>
-          <Link to="/shop">Shop instruments</Link>
-        </nav>
+      <section className="container founder-more" aria-labelledby="founder-more-title">
+        <h2 id="founder-more-title">Work with Sattari</h2>
+        <div className="founder-more-grid">
+          {moreLinks.map((item) => (
+            <Link key={item.to} to={item.to} className="info-card interactive-card-link">
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <div className="container service-form-shell" id="founder-inquiry">
@@ -188,7 +209,10 @@ export default function FounderPage() {
             the next step.
           </p>
         </div>
-        <ServiceInquiryForm initialService="studio" source="Mohammad Sattari profile page" />
+        <ServiceInquiryForm
+          initialService="drum-recording"
+          source="Mohammad Sattari profile page"
+        />
       </div>
 
       <div className="container local-seo-faq">

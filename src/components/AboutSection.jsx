@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import SattariPortrait from './SattariPortrait';
-import InstagramFeed from './InstagramFeed';
+import InstagramShowreel from './InstagramShowreel';
 
 export function FounderIntro({ className = 'section section-contrast' }) {
   return (
@@ -39,7 +39,9 @@ export function InstagramSection() {
           className="info-card instagram-card"
           style={{ width: '100%', margin: '0 auto', textAlign: 'center' }}
         >
-          <p className="card-kicker">Follow us on Instagram</p>
+          <p className="card-kicker" style={{ marginInline: 'auto' }}>
+            Follow us on Instagram
+          </p>
           <h3>@sattari.music</h3>
           <a
             className="instagram-profile-link"
@@ -49,7 +51,7 @@ export function InstagramSection() {
           >
             Open Instagram profile
           </a>
-          <InstagramFeed />
+          <InstagramShowreel />
         </div>
       </div>
     </section>

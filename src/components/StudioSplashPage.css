@@ -43,3 +43,8 @@
 .studio-splash-more {
   margin-top: clamp(2rem, 5vw, 3.5rem);
 }
+
+/* Each sentence stays whole: one per line on phones, never split mid-phrase. */
+.studio-splash-hero h1 span {
+  display: inline-block;
+}

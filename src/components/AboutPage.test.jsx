@@ -6,7 +6,7 @@ import AboutPage from './AboutPage';
 import Navbar from './Navbar';
 import Footer from './Footer';
 
-vi.mock('./InstagramFeed', () => ({ default: () => null }));
+vi.mock('./InstagramShowreel', () => ({ default: () => null }));
 vi.mock('./ThemeToggle', () => ({ default: () => null }));
 vi.mock('../context/CartContext', () => ({ useCart: () => ({ itemCount: 0 }) }));
 

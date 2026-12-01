@@ -26,15 +26,13 @@ it('layers the transparent instrument artwork over the dynamic hero background',
   );
 });
 
-it('keeps the four main Hub destinations on the homepage', () => {
+it('features only the Stem Separator and Tuner & Key in the homepage Hub', () => {
   renderHome();
-  expect(screen.getByRole('link', { name: 'Open Sattari Studio' })).toHaveAttribute(
+  expect(screen.queryByRole('link', { name: 'Open Sattari Studio' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Open Sattari Learn' })).toBeNull();
+  expect(screen.getByRole('link', { name: 'Open Sattari Tuner & Key' })).toHaveAttribute(
     'href',
-    '/studio'
-  );
-  expect(screen.getByRole('link', { name: 'Open Sattari Learn' })).toHaveAttribute(
-    'href',
-    '/learn'
+    '/studio/keybpm'
   );
   expect(screen.getByRole('link', { name: 'Open Sattari Stem Separator' })).toHaveAttribute(
     'href',
