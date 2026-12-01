@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import SattariPortrait from './SattariPortrait';
 import InstagramFeed from './InstagramFeed';
 
@@ -9,11 +10,12 @@ export function FounderIntro({ className = 'section section-contrast' }) {
           <p className="eyebrow">About Sattari Music</p>
           <h2>Founded by Mohammad Sattari</h2>
           <p>
-            Mohammad Sattari is a professional drummer with over 30 years of international
-            performance experience, based in Woodland Hills, California. Sattari Music grew from
-            that background: instruments hand-selected and sold directly, online tools built for
-            practice and production, and an appointment-only shop in Woodland Hills for players in
-            the San Fernando Valley who need repair, setup, rentals or lesson space.
+            Mohammad Sattari is a professional drummer with 50 years of drumming experience around
+            the world, based in Woodland Hills, California. Sattari Music grew from that background:
+            instruments hand-selected and sold directly, online tools built for practice and
+            production, and an appointment-only shop in Woodland Hills for players in the San
+            Fernando Valley who need repair, setup, rentals or lesson space.{' '}
+            <Link to="/mohammad-sattari">Read Mohammad&apos;s profile</Link>.
           </p>
           <p>
             The catalog covers cymbals, drumsticks, violins, guitars and accessories. The online

@@ -16,6 +16,7 @@ import { toolDetails, toolReferencePath } from './data/toolDetails';
 import { referencePaths } from './data/musicReference';
 
 const LOCAL_SEO_ENTRY = 'src/components/LocalSeoPage.tsx';
+const STUDIO_URL = 'https://sattarimusic.com/services/recording-studio-rental-los-angeles';
 const localPages = Object.values(localSeoPages);
 
 export function getPrerenderRoutes(inventory) {
@@ -30,6 +31,7 @@ export function getPrerenderRoutes(inventory) {
     ...referencePaths.map((path) => [path, 'src/pages/MusicReference.jsx']),
     ['/', 'src/pages/HomePage.jsx'],
     ['/about', 'src/components/AboutPage.jsx'],
+    ['/mohammad-sattari', 'src/components/FounderPage.jsx'],
     ['/shop', 'src/components/ShopPage.jsx'],
     ['/services', 'src/components/ServicesPage.jsx'],
     ['/services/instrument-repair-los-angeles', 'src/components/RepairPage.tsx'],
@@ -50,7 +52,11 @@ export function getPrerenderRoutes(inventory) {
     ['/studio/clean', 'src/labs/clean/CleanPage.jsx'],
     ...localPages
       .filter((page) => !page.canonicalUrl)
-      .map((page) => [new URL(page.url).pathname, LOCAL_SEO_ENTRY]),
+      .map((page) => [
+        new URL(page.url).pathname,
+        // The studio has its own splash page instead of the shared local template.
+        page.url === STUDIO_URL ? 'src/components/StudioSplashPage.jsx' : LOCAL_SEO_ENTRY,
+      ]),
     ...[...categories.map((category) => category.key), 'all'].map((key) => [
       `/shop/${key}`,
       'src/pages/Category.jsx',
