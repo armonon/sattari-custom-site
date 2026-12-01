@@ -1,5 +1,6 @@
 import React from 'react';
 import GuitarShowroom from './GuitarShowroom';
+import gaussianShowroomConfig from '../showroom/gaussianShowroomConfig';
 import ShopRepairFinder from './ShopRepairFinder';
 import {
   ArrowUpRight,
@@ -120,6 +121,16 @@ function ProductCard({ product, kicker, recentlyAddedSlug, onQuickAdd, soldOut }
   );
 }
 
+// For now the shop hero is a photo of the guitar wall in the shop. Passing no
+// `url` keeps the 3D scene from loading; drop this config to bring it back.
+const SHOP_HERO = {
+  ...gaussianShowroomConfig,
+  url: null,
+  poster: '/images/shop/guitar-wall-hero.jpg',
+  hotspots: [],
+  camera: { ...gaussianShowroomConfig.camera, sourceAspect: 4 / 3 },
+};
+
 export default function ShopPage() {
   const { addToCart } = useCart();
   const { isSoldOut, products } = useInventory();
@@ -166,7 +177,7 @@ export default function ShopPage() {
         ])}
       />
       <StructuredData data={itemListSchema} />
-      <GuitarShowroom />
+      <GuitarShowroom config={SHOP_HERO} />
 
       <div id="shop-catalog" className="container shop-category-panel">
         <ShopRepairFinder />

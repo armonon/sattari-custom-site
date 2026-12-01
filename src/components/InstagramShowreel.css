@@ -1,27 +1,27 @@
 .showreel {
-  max-width: 560px;
+  --showreel-gap: 12px;
+  max-width: 900px;
   margin: 0 auto;
 }
 
 .showreel-stage {
-  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.showreel-track {
+  display: flex;
+  gap: var(--showreel-gap);
+  transition: transform 600ms ease;
+}
+
+/* Three posts fill the stage: each is a third, less its share of two gaps. */
+.showreel-slide {
+  flex: 0 0 calc((100% - 2 * var(--showreel-gap)) / 3);
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 14px;
   background: rgba(127, 127, 127, 0.12);
-}
-
-.showreel-slide {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 600ms ease;
-  pointer-events: none;
-}
-
-.showreel-slide.is-active {
-  opacity: 1;
-  pointer-events: auto;
 }
 
 .showreel-slide img {
@@ -33,8 +33,7 @@
 
 .showreel-controls {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 0.75rem;
   margin-top: 0.75rem;
 }
@@ -51,41 +50,18 @@
   cursor: pointer;
 }
 
-.showreel-dots {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem;
+.showreel-section {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
 }
 
-.showreel-dots button {
-  position: relative;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.showreel-dots button::after {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.35;
-}
-
-.showreel-dots button.is-active::after {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .showreel-slide {
-    transition: none;
+@media (max-width: 520px) {
+  .showreel {
+    --showreel-gap: 6px;
   }
 }
 
-.showreel-section {
-  margin-top: clamp(2rem, 5vw, 3.5rem);
+@media (prefers-reduced-motion: reduce) {
+  .showreel-track {
+    transition: none;
+  }
 }

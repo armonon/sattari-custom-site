@@ -313,9 +313,20 @@ export const localSeoPages = {
     schemaType: 'Service',
     schemaName: 'Sattari Music Rental Studio',
     intro:
-      'Sattari can support local musicians, teachers, producers, and creators who need a studio-style space for recording, lessons, content, rehearsal, or focused creative work.',
-    highlights: ['Recording', 'Content', 'Lessons', 'Classes', 'Rehearsal', 'Creative work'],
+      'Record your instrument or your voice, produce songs with us, or book our small rehearsal room for $25 an hour. Sattari supports local musicians, teachers, producers, and creators who need a studio-style space for recording, lessons, content, rehearsal, or focused creative work.',
+    highlights: [
+      'Record your instrument',
+      'Record your voice',
+      'Song production',
+      'Rehearsal room',
+      'Live drums',
+      'Lessons',
+    ],
     offerings: [
+      'Record your instrument or your voice',
+      'Produce songs with us, from an idea or a rough demo to a finished song',
+      'Small rehearsal room at $25 an hour',
+      'Live drums recorded over your track by Mohammad Sattari',
       'Rental studio inquiries for music, content, teaching, and rehearsal needs',
       'Support for artists, teachers, bands, students, and creators',
       'Connection to Sattari gear, rentals, repairs, and local musician services',
