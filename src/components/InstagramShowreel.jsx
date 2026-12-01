@@ -7,7 +7,7 @@ const SLIDE_MS = 4500;
 // It pauses while the pointer or keyboard focus is inside it, and does not
 // advance on its own for visitors who prefer reduced motion. With no posts
 // (feed unavailable or not configured) it renders nothing.
-export default function InstagramShowreel() {
+export default function InstagramShowreel({ heading = null }) {
   const [posts, setPosts] = useState([]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -49,7 +49,7 @@ export default function InstagramShowreel() {
 
   if (count === 0) return null;
 
-  return (
+  const reel = (
     <section
       className="showreel"
       aria-roledescription="carousel"
@@ -103,5 +103,15 @@ export default function InstagramShowreel() {
         </div>
       ) : null}
     </section>
+  );
+
+  // The heading travels with the slideshow, so it never appears over nothing.
+  return heading ? (
+    <section className="container showreel-section">
+      {heading}
+      {reel}
+    </section>
+  ) : (
+    reel
   );
 }

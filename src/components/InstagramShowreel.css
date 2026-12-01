@@ -85,3 +85,7 @@
     transition: none;
   }
 }
+
+.showreel-section {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}

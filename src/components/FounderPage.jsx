@@ -149,24 +149,25 @@ export default function FounderPage() {
         </div>
       </section>
 
-      <section className="container founder-feature" aria-labelledby="founder-showreel">
-        <div className="section-header narrow">
-          <p className="eyebrow">From Instagram</p>
-          <h2 id="founder-showreel">The Sattari showreel</h2>
-          <p>
-            Recent posts from{' '}
-            <a
-              href="https://www.instagram.com/sattari.music/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @sattari.music
-            </a>
-            .
-          </p>
-        </div>
-        <InstagramShowreel />
-      </section>
+      <InstagramShowreel
+        heading={
+          <div className="section-header narrow">
+            <p className="eyebrow">From Instagram</p>
+            <h2>The Sattari showreel</h2>
+            <p>
+              Recent posts from{' '}
+              <a
+                href="https://www.instagram.com/sattari.music/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                @sattari.music
+              </a>
+              .
+            </p>
+          </div>
+        }
+      />
 
       <section className="container category-local-help">
         <h2>More from Sattari Music</h2>
