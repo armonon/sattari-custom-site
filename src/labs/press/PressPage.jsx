@@ -9,7 +9,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
-import {pressHistory} from './pressHistory';
+import { pressHistory } from './pressHistory';
 import './workspace.css';
 import LabShell from '../LabShell';
 import { downloadBlob, safeFileName } from '../files';
@@ -119,10 +119,14 @@ function ListEditor({ items, onChange, fields, addLabel, max, describe }) {
 }
 
 export default function PressPage() {
-  const [history,dispatch]=useReducer(pressHistory,null,()=>({past:[],present:exampleDraft(),future:[]}));
-  const draft=history.present;
-  const setDraft=value=>dispatch({type:'edit',value});
-  const [section,setSection]=useState('bio');
+  const [history, dispatch] = useReducer(pressHistory, null, () => ({
+    past: [],
+    present: exampleDraft(),
+    future: [],
+  }));
+  const draft = history.present;
+  const setDraft = (value) => dispatch({ type: 'edit', value });
+  const [section, setSection] = useState('bio');
   const [html, setHtml] = useState(() => buildPressHtml(exampleDraft()));
   const [status, setStatus] = useState({ text: '' });
   const frame = useRef(null);
@@ -131,7 +135,7 @@ export default function PressPage() {
   useEffect(() => {
     try {
       const saved = storage()?.getItem(DRAFT_KEY);
-      if (saved) dispatch({type:'reset',value:normalizeDraft(JSON.parse(saved))});
+      if (saved) dispatch({ type: 'reset', value: normalizeDraft(JSON.parse(saved)) });
     } catch {
       /* ignore a broken draft */
     }
@@ -199,9 +203,17 @@ export default function PressPage() {
   const openDraftFile = async (file) => {
     if (!file) return;
     try {
-      if(file.size>5*1024*1024)throw Error('Draft too large');
-      const data=JSON.parse(await file.text());
-      if(!data||data.version!==1||typeof data.name!=='string'||typeof data.bio!=='string'||!Array.isArray(data.links)||!Array.isArray(data.tracks))throw Error('Not a Press draft');
+      if (file.size > 5 * 1024 * 1024) throw Error('Draft too large');
+      const data = JSON.parse(await file.text());
+      if (
+        !data ||
+        data.version !== 1 ||
+        typeof data.name !== 'string' ||
+        typeof data.bio !== 'string' ||
+        !Array.isArray(data.links) ||
+        !Array.isArray(data.tracks)
+      )
+        throw Error('Not a Press draft');
       setDraft(normalizeDraft(data));
       setStatus({ text: `Opened ${file.name}.` });
     } catch {
@@ -223,181 +235,219 @@ export default function PressPage() {
       limitations={LIMITATIONS}
       className="lab-press"
     >
-      <div className="press-editor-toolbar"><nav aria-label="Press kit sections">{[['bio','Bio & photo'],['music','Music & links'],['contact','Press & contact'],['style','Style']].map(([id,label])=><button type="button" key={id} aria-pressed={section===id} onClick={()=>setSection(id)}>{label}</button>)}</nav><div><button className="lab-button" disabled={!history.past.length} onClick={()=>dispatch({type:'undo'})}>Undo edit</button><button className="lab-button" disabled={!history.future.length} onClick={()=>dispatch({type:'redo'})}>Redo edit</button></div></div>
+      <div className="press-editor-toolbar">
+        <nav aria-label="Press kit sections">
+          {[
+            ['bio', 'Bio & photo'],
+            ['music', 'Music & links'],
+            ['contact', 'Press & contact'],
+            ['style', 'Style'],
+          ].map(([id, label]) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={section === id}
+              onClick={() => setSection(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div>
+          <button
+            className="lab-button"
+            disabled={!history.past.length}
+            onClick={() => dispatch({ type: 'undo' })}
+          >
+            Undo edit
+          </button>
+          <button
+            className="lab-button"
+            disabled={!history.future.length}
+            onClick={() => dispatch({ type: 'redo' })}
+          >
+            Redo edit
+          </button>
+        </div>
+      </div>
       <div className="lab-workspace">
         <div className="lab-panel" role="group" aria-label="Press kit details">
-          <section hidden={section!=='bio'} className="press-editor-section"><h2>Tell your story.</h2>
-          <label className="lab-field">
-            <span>Artist or band name</span>
-            <input
-              type="text"
-              value={draft.name}
-              maxLength={80}
-              onChange={(event) => set('name', event.target.value)}
-            />
-          </label>
-          <label className="lab-field">
-            <span>Tagline</span>
-            <input
-              type="text"
-              value={draft.tagline}
-              maxLength={120}
-              placeholder="Genre · role · city"
-              onChange={(event) => set('tagline', event.target.value)}
-            />
-          </label>
-          <label className="lab-field">
-            <span>Location</span>
-            <input
-              type="text"
-              value={draft.location}
-              maxLength={80}
-              onChange={(event) => set('location', event.target.value)}
-            />
-          </label>
-          <div className="press-photo">
-            {draft.photo && <img src={draft.photo} alt="" />}
-            <label className="lab-drop" style={{ flex: 1 }}>
-              <ImagePlus size={18} aria-hidden="true" />
-              <strong>{draft.photo ? 'Replace photo' : 'Add a photo'}</strong>
+          <section hidden={section !== 'bio'} className="press-editor-section">
+            <h2>Tell your story.</h2>
+            <label className="lab-field">
+              <span>Artist or band name</span>
               <input
-                type="file"
-                accept="image/*"
-                aria-label="Artist photo"
-                onChange={(event) => onPhoto(event.target.files?.[0])}
+                type="text"
+                value={draft.name}
+                maxLength={80}
+                onChange={(event) => set('name', event.target.value)}
               />
             </label>
-            {draft.photo && (
-              <button
-                type="button"
-                className="press-remove"
-                aria-label="Remove photo"
-                onClick={() => set('photo', '')}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <label className="lab-field">
-            <span>Bio (blank line between paragraphs)</span>
-            <textarea
-              value={draft.bio}
-              maxLength={5000}
-              rows={12}
-              onChange={(event) => set('bio', event.target.value)}
-            />
-          </label>
-
-          </section><section hidden={section!=='music'} className="press-editor-section"><h2>Links</h2>
-          <ListEditor
-            items={draft.links}
-            onChange={(value) => set('links', value)}
-            fields={[
-              { key: 'label', label: 'Label' },
-              { key: 'url', label: 'https://…', type: 'url' },
-            ]}
-            addLabel="Add link"
-            describe="link"
-            max={16}
-          />
-
-          <h2>Tracks</h2>
-          <ListEditor
-            items={draft.tracks}
-            onChange={(value) => set('tracks', value)}
-            fields={[
-              { key: 'title', label: 'Title' },
-              { key: 'url', label: 'Spotify, YouTube, SoundCloud… URL', type: 'url' },
-            ]}
-            addLabel="Add track"
-            describe="track"
-            max={8}
-          />
-          {draft.tracks.some((track) => track.url.trim()) && (
-            <ul className="lab-status">
-              {draft.tracks
-                .filter((track) => track.url.trim())
-                .map((track, index) => (
-                  <li key={index}>
-                    {track.title || `Track ${index + 1}`}: {trackHint(track.url)}
-                  </li>
-                ))}
-            </ul>
-          )}
-
-          </section><section hidden={section!=='contact'} className="press-editor-section"><h2>Press quotes</h2>
-          <ListEditor
-            items={draft.quotes}
-            onChange={(value) => set('quotes', value)}
-            fields={[
-              { key: 'text', label: 'Quote', multiline: true },
-              { key: 'source', label: 'Source' },
-            ]}
-            addLabel="Add quote"
-            describe="quote"
-            max={8}
-          />
-
-          <h2>Contact</h2>
-          <div className="lab-grid-2">
-            {[
-              ['booking', 'Booking email', 'email'],
-              ['management', 'Management email', 'email'],
-              ['press', 'Press email', 'email'],
-              ['phone', 'Phone', 'tel'],
-            ].map(([key, label, type]) => (
-              <label key={key} className="lab-field">
-                <span>{label}</span>
+            <label className="lab-field">
+              <span>Tagline</span>
+              <input
+                type="text"
+                value={draft.tagline}
+                maxLength={120}
+                placeholder="Genre · role · city"
+                onChange={(event) => set('tagline', event.target.value)}
+              />
+            </label>
+            <label className="lab-field">
+              <span>Location</span>
+              <input
+                type="text"
+                value={draft.location}
+                maxLength={80}
+                onChange={(event) => set('location', event.target.value)}
+              />
+            </label>
+            <div className="press-photo">
+              {draft.photo && <img src={draft.photo} alt="" />}
+              <label className="lab-drop" style={{ flex: 1 }}>
+                <ImagePlus size={18} aria-hidden="true" />
+                <strong>{draft.photo ? 'Replace photo' : 'Add a photo'}</strong>
                 <input
-                  type={type}
-                  value={draft.contact[key]}
-                  onChange={(event) => setContact(key, event.target.value)}
+                  type="file"
+                  accept="image/*"
+                  aria-label="Artist photo"
+                  onChange={(event) => onPhoto(event.target.files?.[0])}
                 />
               </label>
-            ))}
-          </div>
-
-          </section><section hidden={section!=='style'} className="press-editor-section"><h2>Style</h2>
-          <div className="lab-row">
-            <div className="lab-segment" role="group" aria-label="Layout">
-              {[
-                ['epk', 'Press kit'],
-                ['bio', 'Link in bio'],
-              ].map(([value, label]) => (
+              {draft.photo && (
                 <button
-                  key={value}
                   type="button"
-                  aria-pressed={draft.layout === value}
-                  onClick={() => set('layout', value)}
+                  className="press-remove"
+                  aria-label="Remove photo"
+                  onClick={() => set('photo', '')}
                 >
-                  {label}
+                  <X size={15} aria-hidden="true" />
                 </button>
-              ))}
+              )}
             </div>
-            <div className="lab-segment" role="group" aria-label="Theme">
-              {[
-                ['dark', 'Dark'],
-                ['light', 'Light'],
-              ].map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={draft.theme === value}
-                  onClick={() => set('theme', value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <label className="lab-row lab-field">
-              Accent
-              <input
-                type="color"
-                value={draft.accent}
-                onChange={(event) => set('accent', event.target.value)}
+            <label className="lab-field">
+              <span>Bio (blank line between paragraphs)</span>
+              <textarea
+                value={draft.bio}
+                maxLength={5000}
+                rows={12}
+                onChange={(event) => set('bio', event.target.value)}
               />
             </label>
-          </div>
+          </section>
+          <section hidden={section !== 'music'} className="press-editor-section">
+            <h2>Links</h2>
+            <ListEditor
+              items={draft.links}
+              onChange={(value) => set('links', value)}
+              fields={[
+                { key: 'label', label: 'Label' },
+                { key: 'url', label: 'https://…', type: 'url' },
+              ]}
+              addLabel="Add link"
+              describe="link"
+              max={16}
+            />
+
+            <h2>Tracks</h2>
+            <ListEditor
+              items={draft.tracks}
+              onChange={(value) => set('tracks', value)}
+              fields={[
+                { key: 'title', label: 'Title' },
+                { key: 'url', label: 'Spotify, YouTube, SoundCloud… URL', type: 'url' },
+              ]}
+              addLabel="Add track"
+              describe="track"
+              max={8}
+            />
+            {draft.tracks.some((track) => track.url.trim()) && (
+              <ul className="lab-status">
+                {draft.tracks
+                  .filter((track) => track.url.trim())
+                  .map((track, index) => (
+                    <li key={index}>
+                      {track.title || `Track ${index + 1}`}: {trackHint(track.url)}
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </section>
+          <section hidden={section !== 'contact'} className="press-editor-section">
+            <h2>Press quotes</h2>
+            <ListEditor
+              items={draft.quotes}
+              onChange={(value) => set('quotes', value)}
+              fields={[
+                { key: 'text', label: 'Quote', multiline: true },
+                { key: 'source', label: 'Source' },
+              ]}
+              addLabel="Add quote"
+              describe="quote"
+              max={8}
+            />
+
+            <h2>Contact</h2>
+            <div className="lab-grid-2">
+              {[
+                ['booking', 'Booking email', 'email'],
+                ['management', 'Management email', 'email'],
+                ['press', 'Press email', 'email'],
+                ['phone', 'Phone', 'tel'],
+              ].map(([key, label, type]) => (
+                <label key={key} className="lab-field">
+                  <span>{label}</span>
+                  <input
+                    type={type}
+                    value={draft.contact[key]}
+                    onChange={(event) => setContact(key, event.target.value)}
+                  />
+                </label>
+              ))}
+            </div>
+          </section>
+          <section hidden={section !== 'style'} className="press-editor-section">
+            <h2>Style</h2>
+            <div className="lab-row">
+              <div className="lab-segment" role="group" aria-label="Layout">
+                {[
+                  ['epk', 'Press kit'],
+                  ['bio', 'Link in bio'],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={draft.layout === value}
+                    onClick={() => set('layout', value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="lab-segment" role="group" aria-label="Theme">
+                {[
+                  ['dark', 'Dark'],
+                  ['light', 'Light'],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={draft.theme === value}
+                    onClick={() => set('theme', value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <label className="lab-row lab-field">
+                Accent
+                <input
+                  type="color"
+                  value={draft.accent}
+                  onChange={(event) => set('accent', event.target.value)}
+                />
+              </label>
+            </div>
           </section>
         </div>
 

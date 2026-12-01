@@ -25,8 +25,6 @@ const LIMITS = [
   'Key detection reads the notes you sang and can pick the relative major/minor; check it and override if needed.',
 ];
 
-
-
 function createWorker() {
   return new Worker(new URL('./vox.worker.js', import.meta.url), { type: 'module' });
 }
@@ -98,14 +96,22 @@ export default function VoxPage() {
   const [analysis, setAnalysis] = useState(null);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState('');
-  const [history, dispatch] = useReducer(settingsHistory, {past:[],present:DEFAULT_SETTINGS,future:[]});
-  const {keyChoice,strength,speedMs,harmony,harmonyGain} = history.present;
+  const [history, dispatch] = useReducer(settingsHistory, {
+    past: [],
+    present: DEFAULT_SETTINGS,
+    future: [],
+  });
+  const { keyChoice, strength, speedMs, harmony, harmonyGain } = history.present;
   const settingsPicker = useRef(null);
-  const setKeyChoice = value => dispatch({type:'edit',patch:{keyChoice:typeof value === 'function' ? value(keyChoice) : value}});
-  const setStrength = strength => dispatch({type:'edit',patch:{strength}});
-  const setSpeedMs = speedMs => dispatch({type:'edit',patch:{speedMs}});
-  const setHarmony = harmony => dispatch({type:'edit',patch:{harmony}});
-  const setHarmonyGain = harmonyGain => dispatch({type:'edit',patch:{harmonyGain}});
+  const setKeyChoice = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: { keyChoice: typeof value === 'function' ? value(keyChoice) : value },
+    });
+  const setStrength = (strength) => dispatch({ type: 'edit', patch: { strength } });
+  const setSpeedMs = (speedMs) => dispatch({ type: 'edit', patch: { speedMs } });
+  const setHarmony = (harmony) => dispatch({ type: 'edit', patch: { harmony } });
+  const setHarmonyGain = (harmonyGain) => dispatch({ type: 'edit', patch: { harmonyGain } });
   const [render, setRender] = useState(null);
   const [rendering, setRendering] = useState(false);
   const [playing, setPlaying] = useState(null);
@@ -124,7 +130,15 @@ export default function VoxPage() {
       if (data.type === 'loaded') {
         setProgress(null);
         setAnalysis(data);
-        dispatch({type:'reset',value:{...DEFAULT_SETTINGS,keyChoice:data.key.valid ? {root:data.key.root,mode:data.key.mode} : DEFAULT_SETTINGS.keyChoice}});
+        dispatch({
+          type: 'reset',
+          value: {
+            ...DEFAULT_SETTINGS,
+            keyChoice: data.key.valid
+              ? { root: data.key.root, mode: data.key.mode }
+              : DEFAULT_SETTINGS.keyChoice,
+          },
+        });
       }
       if (data.type === 'rendered' && data.serial === serial.current) {
         setRender(data);
@@ -267,53 +281,54 @@ export default function VoxPage() {
       limits={LIMITS}
     >
       <div className="alab-workspace">
-        <details className="vox-source" open={!take}><summary>Record or replace your take</summary>
-        <div className="alab-input-row">
-          <section className="alab-card alab-record" aria-label="Record">
-            <h2>Record</h2>
-            <p className="alab-note">Headphones on. Browser voice processing is switched off.</p>
-            {recorder.status === 'recording' ? (
-              <button type="button" className="alab-button alab-danger" onClick={recorder.stop}>
-                <Square size={16} aria-hidden="true" /> Stop · {formatTime(recorder.elapsed)}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="alab-button alab-primary"
-                disabled={busy}
-                onClick={() => void recorder.start()}
-              >
-                <Mic size={16} aria-hidden="true" />{' '}
-                {recorder.status === 'requesting' ? 'Waiting for microphone…' : 'Record a take'}
-              </button>
-            )}
-            <meter
-              className="alab-meter"
-              min="0"
-              max="1"
-              low="0.7"
-              high="0.95"
-              optimum="0.5"
-              value={recorder.level}
-              aria-label="Input level"
+        <details className="vox-source" open={!take}>
+          <summary>Record or replace your take</summary>
+          <div className="alab-input-row">
+            <section className="alab-card alab-record" aria-label="Record">
+              <h2>Record</h2>
+              <p className="alab-note">Headphones on. Browser voice processing is switched off.</p>
+              {recorder.status === 'recording' ? (
+                <button type="button" className="alab-button alab-danger" onClick={recorder.stop}>
+                  <Square size={16} aria-hidden="true" /> Stop · {formatTime(recorder.elapsed)}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="alab-button alab-primary"
+                  disabled={busy}
+                  onClick={() => void recorder.start()}
+                >
+                  <Mic size={16} aria-hidden="true" />{' '}
+                  {recorder.status === 'requesting' ? 'Waiting for microphone…' : 'Record a take'}
+                </button>
+              )}
+              <meter
+                className="alab-meter"
+                min="0"
+                max="1"
+                low="0.7"
+                high="0.95"
+                optimum="0.5"
+                value={recorder.level}
+                aria-label="Input level"
+              />
+              {recorder.error && (
+                <p className="alab-bad" role="alert">
+                  {recorder.error}
+                </p>
+              )}
+            </section>
+            <LabDrop
+              title="Or drop a vocal"
+              hint="Dry solo vocal · WAV, MP3, M4A · up to 3 min"
+              disabled={busy}
+              onFiles={(files) => {
+                const file = files.find(isAudioFile);
+                if (file) void loadTake(file, file.name);
+                else if (files.length) setError('Choose an audio file.');
+              }}
             />
-            {recorder.error && (
-              <p className="alab-bad" role="alert">
-                {recorder.error}
-              </p>
-            )}
-          </section>
-          <LabDrop
-            title="Or drop a vocal"
-            hint="Dry solo vocal · WAV, MP3, M4A · up to 3 min"
-            disabled={busy}
-            onFiles={(files) => {
-              const file = files.find(isAudioFile);
-              if (file) void loadTake(file, file.name);
-              else if (files.length) setError('Choose an audio file.');
-            }}
-          />
-        </div>
+          </div>
         </details>
         {error && (
           <div className="alab-error" role="alert">
@@ -333,11 +348,66 @@ export default function VoxPage() {
               </div>
             </div>
             <div className="vox-history">
-              <button className="alab-button" disabled={!history.past.length} onClick={()=>dispatch({type:'undo'})}>Undo edit</button>
-              <button className="alab-button" disabled={!history.future.length} onClick={()=>dispatch({type:'redo'})}>Redo edit</button>
-              <button className="alab-button" onClick={()=>downloadBlob(new Blob([JSON.stringify({format:'vox-settings',version:1,settings:history.present})],{type:'application/json'}),'vox-settings.json')}>Save settings</button>
-              <button className="alab-button" onClick={()=>settingsPicker.current?.click()}>Open settings</button>
-              <input ref={settingsPicker} type="file" accept=".json" hidden aria-label="Open Vox settings" onChange={async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>10000)throw Error('Settings file is too large.');const data=JSON.parse(await file.text());if(data.format!=='vox-settings'||data.version!==1)throw Error('Unsupported settings file.');const settings=validateSettings(data.settings);dispatch({type:'edit',patch:settings});setError('');}catch(problem){setError(problem.message);}}}/>
+              <button
+                className="alab-button"
+                disabled={!history.past.length}
+                onClick={() => dispatch({ type: 'undo' })}
+              >
+                Undo edit
+              </button>
+              <button
+                className="alab-button"
+                disabled={!history.future.length}
+                onClick={() => dispatch({ type: 'redo' })}
+              >
+                Redo edit
+              </button>
+              <button
+                className="alab-button"
+                onClick={() =>
+                  downloadBlob(
+                    new Blob(
+                      [
+                        JSON.stringify({
+                          format: 'vox-settings',
+                          version: 1,
+                          settings: history.present,
+                        }),
+                      ],
+                      { type: 'application/json' }
+                    ),
+                    'vox-settings.json'
+                  )
+                }
+              >
+                Save settings
+              </button>
+              <button className="alab-button" onClick={() => settingsPicker.current?.click()}>
+                Open settings
+              </button>
+              <input
+                ref={settingsPicker}
+                type="file"
+                accept=".json"
+                hidden
+                aria-label="Open Vox settings"
+                onChange={async (e) => {
+                  const file = e.target.files[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  try {
+                    if (file.size > 10000) throw Error('Settings file is too large.');
+                    const data = JSON.parse(await file.text());
+                    if (data.format !== 'vox-settings' || data.version !== 1)
+                      throw Error('Unsupported settings file.');
+                    const settings = validateSettings(data.settings);
+                    dispatch({ type: 'edit', patch: settings });
+                    setError('');
+                  } catch (problem) {
+                    setError(problem.message);
+                  }
+                }}
+              />
               <span className="alab-note">Settings only · keep your original audio.</span>
             </div>
             <LabWaveform peaks={take.peaks} color="#f3a482" height={64} />

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useReducer } from 'react';
 import { Download, Image as ImageIcon, Music, Pause, Play, Video } from 'lucide-react';
-import {DEFAULT_SETTINGS,settingsHistory,validateSettings} from './canvasSettings';
+import { DEFAULT_SETTINGS, settingsHistory, validateSettings } from './canvasSettings';
 import SceneBrowser from './SceneBrowser';
 import './workspace.css';
 import LabShell from '../LabShell';
@@ -47,19 +47,77 @@ export default function CanvasPage() {
   const clock = useRef({ origin: 0 });
   const settings = useRef(null);
 
-  const [history, dispatch] = useReducer(settingsHistory,{past:[],present:DEFAULT_SETTINGS,future:[]});
-  const settingsPicker=useRef(null);
-  const {scene,paletteId,colors,reactivity,loopStart,loopLength,title,artist,sizeId,variant}=history.present;
-  const setScene = value => dispatch({type:'edit',patch:current=>({scene:typeof value==='function'?value(current.scene):value})});
-  const setPaletteId = value => dispatch({type:'edit',patch:current=>({paletteId:typeof value==='function'?value(current.paletteId):value})});
-  const setColors = value => dispatch({type:'edit',patch:current=>({colors:typeof value==='function'?value(current.colors):value})});
-  const setReactivity = value => dispatch({type:'edit',patch:current=>({reactivity:typeof value==='function'?value(current.reactivity):value})});
-  const setLoopStart = value => dispatch({type:'edit',patch:current=>({loopStart:typeof value==='function'?value(current.loopStart):value})});
-  const setLoopLength = value => dispatch({type:'edit',patch:current=>({loopLength:typeof value==='function'?value(current.loopLength):value})});
-  const setTitle = value => dispatch({type:'edit',patch:current=>({title:typeof value==='function'?value(current.title):value})});
-  const setArtist = value => dispatch({type:'edit',patch:current=>({artist:typeof value==='function'?value(current.artist):value})});
-  const setSizeId = value => dispatch({type:'edit',patch:current=>({sizeId:typeof value==='function'?value(current.sizeId):value})});
-  const setVariant = value => dispatch({type:'edit',patch:current=>({variant:typeof value==='function'?value(current.variant):value})});
+  const [history, dispatch] = useReducer(settingsHistory, {
+    past: [],
+    present: DEFAULT_SETTINGS,
+    future: [],
+  });
+  const settingsPicker = useRef(null);
+  const {
+    scene,
+    paletteId,
+    colors,
+    reactivity,
+    loopStart,
+    loopLength,
+    title,
+    artist,
+    sizeId,
+    variant,
+  } = history.present;
+  const setScene = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({ scene: typeof value === 'function' ? value(current.scene) : value }),
+    });
+  const setColors = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({ colors: typeof value === 'function' ? value(current.colors) : value }),
+    });
+  const setReactivity = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({
+        reactivity: typeof value === 'function' ? value(current.reactivity) : value,
+      }),
+    });
+  const setLoopStart = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({
+        loopStart: typeof value === 'function' ? value(current.loopStart) : value,
+      }),
+    });
+  const setLoopLength = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({
+        loopLength: typeof value === 'function' ? value(current.loopLength) : value,
+      }),
+    });
+  const setTitle = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({ title: typeof value === 'function' ? value(current.title) : value }),
+    });
+  const setArtist = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({ artist: typeof value === 'function' ? value(current.artist) : value }),
+    });
+  const setSizeId = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({ sizeId: typeof value === 'function' ? value(current.sizeId) : value }),
+    });
+  const setVariant = (value) =>
+    dispatch({
+      type: 'edit',
+      patch: (current) => ({
+        variant: typeof value === 'function' ? value(current.variant) : value,
+      }),
+    });
   const [track, setTrack] = useState(null);
   const [cover, setCover] = useState(null);
   const [formats, setFormats] = useState(null);
@@ -241,7 +299,7 @@ export default function CanvasPage() {
   };
 
   const choosePalette = (palette) => {
-    dispatch({type:'edit',patch:{paletteId:palette.id,colors:palette.colors}});
+    dispatch({ type: 'edit', patch: { paletteId: palette.id, colors: palette.colors } });
   };
 
   const setColor = (index, value) =>
@@ -365,15 +423,79 @@ export default function CanvasPage() {
       limitations={LIMITATIONS}
     >
       <div className="canvas-history">
-        <button className="lab-button" disabled={!history.past.length||Boolean(recording)} onClick={()=>dispatch({type:'undo'})}>Undo edit</button>
-        <button className="lab-button" disabled={!history.future.length||Boolean(recording)} onClick={()=>dispatch({type:'redo'})}>Redo edit</button>
-        <button className="lab-button" disabled={Boolean(recording)} onClick={()=>downloadBlob(new Blob([JSON.stringify({format:'canvas-settings',version:1,settings:history.present})],{type:'application/json'}),'canvas-settings.json')}>Save settings</button>
-        <button className="lab-button" disabled={Boolean(recording)} onClick={()=>settingsPicker.current?.click()}>Open settings</button>
-        <input ref={settingsPicker} type="file" accept=".json" hidden aria-label="Open Canvas settings" onChange={async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>10000)throw Error('Settings file is too large.');const d=JSON.parse(await f.text());if(d.format!=='canvas-settings'||d.version!==1)throw Error('Unsupported settings file.');dispatch({type:'edit',patch:validateSettings(d.settings)});setStatus({text:'Settings restored. Audio and cover art are loaded separately.'});}catch(err){setStatus({text:err.message,error:true});}}}/>
+        <button
+          className="lab-button"
+          disabled={!history.past.length || Boolean(recording)}
+          onClick={() => dispatch({ type: 'undo' })}
+        >
+          Undo edit
+        </button>
+        <button
+          className="lab-button"
+          disabled={!history.future.length || Boolean(recording)}
+          onClick={() => dispatch({ type: 'redo' })}
+        >
+          Redo edit
+        </button>
+        <button
+          className="lab-button"
+          disabled={Boolean(recording)}
+          onClick={() =>
+            downloadBlob(
+              new Blob(
+                [
+                  JSON.stringify({
+                    format: 'canvas-settings',
+                    version: 1,
+                    settings: history.present,
+                  }),
+                ],
+                { type: 'application/json' }
+              ),
+              'canvas-settings.json'
+            )
+          }
+        >
+          Save settings
+        </button>
+        <button
+          className="lab-button"
+          disabled={Boolean(recording)}
+          onClick={() => settingsPicker.current?.click()}
+        >
+          Open settings
+        </button>
+        <input
+          ref={settingsPicker}
+          type="file"
+          accept=".json"
+          hidden
+          aria-label="Open Canvas settings"
+          onChange={async (e) => {
+            const f = e.target.files[0];
+            e.target.value = '';
+            if (!f) return;
+            try {
+              if (f.size > 10000) throw Error('Settings file is too large.');
+              const d = JSON.parse(await f.text());
+              if (d.format !== 'canvas-settings' || d.version !== 1)
+                throw Error('Unsupported settings file.');
+              dispatch({ type: 'edit', patch: validateSettings(d.settings) });
+              setStatus({ text: 'Settings restored. Audio and cover art are loaded separately.' });
+            } catch (err) {
+              setStatus({ text: err.message, error: true });
+            }
+          }}
+        />
         <small>Settings only · keep your audio and artwork.</small>
       </div>
       <div className="lab-workspace">
-        <SceneBrowser scene={scene} colors={colors} onChange={setScene} disabled={Boolean(recording)}/>
+        <SceneBrowser
+          scene={scene}
+          colors={colors}
+          onChange={setScene}
+          disabled={Boolean(recording)}
+        />
         <div className="lab-panel canvas-inspector" aria-label="Canvas settings" role="group">
           <h2>Sources</h2>
           <label className="lab-drop">
