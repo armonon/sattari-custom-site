@@ -6,6 +6,7 @@ import OptimizedProductImage from './OptimizedProductImage';
 import { useInventory } from '../context/InventoryContext';
 import { formatPriceRange } from '../data/catalog';
 import { guitarStringPricing } from '../data/guitarStringPricing';
+import { lessonPricing } from '../data/servicePricing';
 import { SEO, StructuredData } from '../utils/seo';
 import { BUSINESS, businessSchema } from '../data/siteSeo';
 import type { Product } from '../types';
@@ -42,6 +43,7 @@ interface LocalSeoPageProps {
 }
 
 const { standardSet, standardLabor, standardInstalled } = guitarStringPricing;
+const lessonRate = lessonPricing.guitarDrumsPerHour;
 
 export const localSeoPages = {
   'music-store': {
@@ -304,16 +306,27 @@ export const localSeoPages = {
   'recording-studio': {
     eyebrow: 'Rental studio in Los Angeles',
     title: 'Studio rental in Woodland Hills',
-    seoTitle: 'Recording Studio Rental | Woodland Hills',
+    seoTitle: 'Recording Studio & Rehearsal Room | Woodland Hills',
     description:
-      'Call about studio rental in Woodland Hills for recording, content or teaching. Published rates: $25 per hour or $60 for four hours. Confirm equipment and availability.',
+      'Record your instrument or voice, produce songs with Sattari, or book a small rehearsal room at $25 per hour in Woodland Hills. Call to confirm availability.',
     url: 'https://sattarimusic.com/services/recording-studio-rental-los-angeles',
     schemaType: 'Service',
     schemaName: 'Sattari Music Rental Studio',
     intro:
-      'Sattari can support local musicians, teachers, producers, and creators who need a studio-style space for recording, lessons, content, rehearsal, or focused creative work.',
-    highlights: ['Recording', 'Content', 'Lessons', 'Classes', 'Rehearsal', 'Creative work'],
+      'Record your instrument or your voice, produce songs with us, or book our small rehearsal room for $25 an hour. Sattari supports local musicians, teachers, producers, and creators who need a studio-style space for recording, lessons, content, rehearsal, or focused creative work.',
+    highlights: [
+      'Record your instrument',
+      'Record your voice',
+      'Song production',
+      'Rehearsal room',
+      'Live drums',
+      'Lessons',
+    ],
     offerings: [
+      'Record your instrument or your voice',
+      'Produce songs with us, from an idea or a rough demo to a finished song',
+      'Small rehearsal room at $25 an hour',
+      'Live drums recorded over your track by Mohammad Sattari',
       'Rental studio inquiries for music, content, teaching, and rehearsal needs',
       'Support for artists, teachers, bands, students, and creators',
       'Connection to Sattari gear, rentals, repairs, and local musician services',
@@ -334,8 +347,12 @@ export const localSeoPages = {
     formSource: 'Rental studio SEO page',
     faqs: [
       {
-        q: 'What can I use the rental studio for?',
-        a: 'Recording, content creation, lessons, rehearsals, and focused creative projects for musicians, teachers, and producers.',
+        q: 'What can I do at the studio?',
+        a: 'Record your instrument or your voice, produce songs with us, rehearse in the small rehearsal room, or use the space for lessons and content work.',
+      },
+      {
+        q: 'Can you help produce my song?',
+        a: 'Yes. We can produce songs with you. Tell us about the song and what you want it to become, and we will confirm how we would work together.',
       },
       {
         q: 'How do I request studio time?',
@@ -351,8 +368,7 @@ export const localSeoPages = {
     eyebrow: 'Music teachers and classes in Los Angeles',
     title: 'Music lessons and classes in Woodland Hills',
     seoTitle: 'Music Lessons near Encino & Calabasas',
-    description:
-      'Ask about music lessons and classes in Woodland Hills, serving Encino, Calabasas and Los Angeles. Match your instrument, experience and goals with local guidance.',
+    description: `Guitar and drum classes are $${lessonRate} per hour in Woodland Hills, serving Encino, Calabasas and Los Angeles. Ask about lessons for your instrument and goals.`,
     url: 'https://sattarimusic.com/services/music-lessons-los-angeles',
     schemaType: 'Service',
     schemaName: 'Sattari Music Lessons and Classes',
@@ -360,6 +376,7 @@ export const localSeoPages = {
       'Sattari connects musicians with practical teaching support, lessons, classes, instrument guidance, and local help that matches the player’s setup and goals.',
     highlights: ['Teachers', 'Classes', 'Lessons', 'Drums', 'Instruments', 'Beginner to pro'],
     offerings: [
+      `Guitar and drum classes at $${lessonRate} per hour`,
       'Music lessons and classes for students, players, and working musicians',
       'Instrument guidance tied to repairs, rentals, accessories, and practice needs',
       'Support for drums, rhythm, instrument fundamentals, and musician development',
@@ -379,6 +396,10 @@ export const localSeoPages = {
       {
         q: 'What lessons and classes does Sattari offer?',
         a: 'Teacher connections and classes for drums, rhythm, and instrument fundamentals — from first-time beginners to more advanced players.',
+      },
+      {
+        q: 'How much are guitar and drum classes?',
+        a: `Guitar and drum classes are $${lessonRate} per hour. For lessons on another instrument, tell us what you play and we will confirm the details with you.`,
       },
       {
         q: 'I’m a total beginner — is that okay?',

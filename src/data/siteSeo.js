@@ -100,6 +100,12 @@ export const PAGE_SEO = {
       'Meet Sattari Music and founder Mohammad Sattari. A California music company connecting instruments, online learning, music creation and local repair services.',
     url: `${SITE_ORIGIN}/about`,
   },
+  founder: {
+    title: 'Mohammad Sattari | Drummer & Live Drum Recording',
+    description:
+      'Mohammad Sattari, founder of Sattari Music, has 50 years of drumming experience worldwide. Ask about live drum recording over your tracks in Woodland Hills.',
+    url: `${SITE_ORIGIN}/mohammad-sattari`,
+  },
   shop: {
     title: 'Buy Guitars, Violins, Drum Gear & Accessories Online',
     description:
@@ -113,8 +119,8 @@ export const PAGE_SEO = {
     url: `${SITE_ORIGIN}/services`,
   },
   repair: {
-    title: 'Guitar, Violin & Instrument Repair in Los Angeles',
-    description: `Visit Sattari in Woodland Hills by appointment for guitar setups, violin repair and drum hardware. Standard guitar restringing is $${guitarStringPricing.standardInstalled} with strings and labor.`,
+    title: 'Instrument Repair, Restoration & Setup | Los Angeles',
+    description: `Restore an old instrument, customize your guitar or get it adjusted at Sattari in Woodland Hills, by appointment. Guitar restringing is $${guitarStringPricing.standardInstalled} with strings and labor.`,
     url: `${SITE_ORIGIN}/services/instrument-repair-los-angeles`,
   },
   hub: {

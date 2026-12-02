@@ -1,0 +1,22 @@
+.repair-paths {
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.repair-paths-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.repair-path-card h3 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+/* A full-height tap target instead of a bare text link. */
+.repair-path-card a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}

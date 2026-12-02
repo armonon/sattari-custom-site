@@ -30,6 +30,7 @@ export function getPrerenderRoutes(inventory) {
     ...referencePaths.map((path) => [path, 'src/pages/MusicReference.jsx']),
     ['/', 'src/pages/HomePage.jsx'],
     ['/about', 'src/components/AboutPage.jsx'],
+    ['/mohammad-sattari', 'src/components/FounderPage.jsx'],
     ['/shop', 'src/components/ShopPage.jsx'],
     ['/services', 'src/components/ServicesPage.jsx'],
     ['/services/instrument-repair-los-angeles', 'src/components/RepairPage.tsx'],
