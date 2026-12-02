@@ -5,10 +5,10 @@ import { Link } from 'react-router-dom';
 export default function SattariPortrait() {
   return (
     <Link
-      to="/services"
+      to="/mohammad-sattari"
       className="info-card sattari-portrait-card interactive-card-link"
       style={{ maxWidth: 340, margin: '0 auto', textAlign: 'center' }}
-      aria-label="Learn about services from Mohammad Sattari"
+      aria-label="Read Mohammad Sattari's profile"
     >
       <img
         src="/sattari site/MO.png"

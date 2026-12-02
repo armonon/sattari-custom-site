@@ -1,0 +1,67 @@
+.showreel {
+  --showreel-gap: 12px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.showreel-stage {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.showreel-track {
+  display: flex;
+  gap: var(--showreel-gap);
+  transition: transform 600ms ease;
+}
+
+/* Three posts fill the stage: each is a third, less its share of two gaps. */
+.showreel-slide {
+  flex: 0 0 calc((100% - 2 * var(--showreel-gap)) / 3);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.showreel-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.showreel-controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.showreel-controls > button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.showreel-section {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+@media (max-width: 520px) {
+  .showreel {
+    --showreel-gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .showreel-track {
+    transition: none;
+  }
+}

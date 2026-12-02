@@ -12,6 +12,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import ServiceInquiryForm from './ServiceInquiryForm';
+import { lessonPricing } from '../data/servicePricing';
 import ServicePlanningDetails from './ServicePlanningDetails';
 import ShopRepairFinder from './ShopRepairFinder';
 import { SEO, StructuredData } from '../utils/seo';
@@ -53,12 +54,12 @@ const services = [
     kicker: 'Tailored support',
     icon: GraduationCap,
     title: 'Teachers & classes',
-    short: 'Practical instruction matched to your instrument and goals.',
+    short: `Guitar and drum classes are $${lessonPricing.guitarDrumsPerHour} per hour.`,
     href: '/services/music-lessons-los-angeles',
     body: 'Find local lessons, classes, and guidance for your instrument, rhythm, setup, and next musical goal.',
     points: [
+      `Guitar and drum classes: $${lessonPricing.guitarDrumsPerHour} per hour`,
       'Private lessons and classes',
-      'Rhythm and instrument support',
       'Goal-based recommendations',
     ],
   },

@@ -11,6 +11,7 @@ const SERVICE_OPTIONS = [
   { value: 'rentals', label: 'Instrument rentals' },
   { value: 'rehearsal', label: 'Rehearsal space' },
   { value: 'studio', label: 'Rental studio' },
+  { value: 'drum-recording', label: 'Live drum recording' },
   { value: 'lessons', label: 'Teachers / classes' },
   { value: 'tool-feedback', label: 'Music tool feedback' },
 ];

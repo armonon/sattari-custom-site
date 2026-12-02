@@ -30,6 +30,7 @@ const SERVICE_LABELS = {
   rehearsal: 'Rehearsal space',
   lessons: 'Teachers / classes',
   studio: 'Rental studio',
+  'drum-recording': 'Live drum recording',
   'audio-alpha': 'Audio Suite alpha access',
   'tool-feedback': 'Music tool feedback',
 };

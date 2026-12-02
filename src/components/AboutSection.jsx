@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import SattariPortrait from './SattariPortrait';
-import InstagramFeed from './InstagramFeed';
+import InstagramShowreel from './InstagramShowreel';
 
 export function FounderIntro({ className = 'section section-contrast' }) {
   return (
@@ -9,11 +10,12 @@ export function FounderIntro({ className = 'section section-contrast' }) {
           <p className="eyebrow">About Sattari Music</p>
           <h2>Founded by Mohammad Sattari</h2>
           <p>
-            Mohammad Sattari is a professional drummer with over 30 years of international
-            performance experience, based in Woodland Hills, California. Sattari Music grew from
-            that background: instruments hand-selected and sold directly, online tools built for
-            practice and production, and an appointment-only shop in Woodland Hills for players in
-            the San Fernando Valley who need repair, setup, rentals or lesson space.
+            Mohammad Sattari is a professional drummer with 50 years of drumming experience around
+            the world, based in Woodland Hills, California. Sattari Music grew from that background:
+            instruments hand-selected and sold directly, online tools built for practice and
+            production, and an appointment-only shop in Woodland Hills for players in the San
+            Fernando Valley who need repair, setup, rentals or lesson space.{' '}
+            <Link to="/mohammad-sattari">Read Mohammad&apos;s profile</Link>.
           </p>
           <p>
             The catalog covers cymbals, drumsticks, violins, guitars and accessories. The online
@@ -37,7 +39,9 @@ export function InstagramSection() {
           className="info-card instagram-card"
           style={{ width: '100%', margin: '0 auto', textAlign: 'center' }}
         >
-          <p className="card-kicker">Follow us on Instagram</p>
+          <p className="card-kicker" style={{ marginInline: 'auto' }}>
+            Follow us on Instagram
+          </p>
           <h3>@sattari.music</h3>
           <a
             className="instagram-profile-link"
@@ -47,7 +51,7 @@ export function InstagramSection() {
           >
             Open Instagram profile
           </a>
-          <InstagramFeed />
+          <InstagramShowreel />
         </div>
       </div>
     </section>
