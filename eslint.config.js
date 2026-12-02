@@ -6,7 +6,15 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 // Node code: functions, the local API server, build/QA scripts and their tests.
-const node = ['netlify/**', 'server/**', 'scripts/**', 'tests/**', '*.config.{js,mjs,ts}'];
+const node = [
+  'netlify/**',
+  'server/**',
+  'scripts/**',
+  'tests/**',
+  'qa/**/*.mjs',
+  'release-evidence/**/*.mjs',
+  '*.config.{js,mjs,ts}',
+];
 
 export default tseslint.config(
   {
