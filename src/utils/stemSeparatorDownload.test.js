@@ -81,3 +81,13 @@ it('surfaces worker failures and terminates the packaging worker', async () => {
   await expect(promise).rejects.toThrow('Download individual tracks or stems');
   expect(worker.terminate).toHaveBeenCalledOnce();
 });
+
+it('recovers from a result that cannot be deserialized and ignores late worker events', async () => {
+  const worker = setup();
+  const promise = createStemArchive([], new AbortController().signal);
+  worker.onmessageerror();
+  await expect(promise).rejects.toThrow('ZIP could not be returned');
+  worker.onerror();
+  worker.onmessage({ data: { blob: new Blob(['late']) } });
+  expect(worker.terminate).toHaveBeenCalledOnce();
+});

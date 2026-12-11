@@ -6,7 +6,10 @@ export function createStemArchive(jobs, signal) {
     const worker = new Worker(new URL('./stemSeparatorArchive.worker.js', import.meta.url), {
       type: 'module',
     });
+    let settled = false;
     const finish = (error, blob) => {
+      if (settled) return;
+      settled = true;
       signal.removeEventListener('abort', abort);
       worker.terminate();
       if (error) reject(error);
@@ -17,6 +20,8 @@ export function createStemArchive(jobs, signal) {
     worker.onmessage = ({ data }) => finish(data.error ? new Error(data.error) : null, data.blob);
     worker.onerror = () =>
       finish(new Error('ZIP could not be created. Download individual tracks or stems instead.'));
+    worker.onmessageerror = () =>
+      finish(new Error('ZIP could not be returned. Download individual tracks or stems instead.'));
     try {
       worker.postMessage(
         jobs.map((job) => ({
