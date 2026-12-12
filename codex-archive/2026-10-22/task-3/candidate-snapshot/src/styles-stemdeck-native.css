@@ -1,0 +1,487 @@
+/*
+ * Current native StemDeck surface parity.
+ * Kept as the final Studio stylesheet so the web shell follows the shipping
+ * desktop geometry without fighting the older exploratory style layers.
+ */
+
+.stemdeck-web,
+.sd-app-frame {
+  background:
+    radial-gradient(ellipse 72% 72% at 50% -8%, rgb(85 229 208 / 2.8%), transparent 72%),
+    linear-gradient(180deg, #0e0e10 0%, #060709 100%);
+}
+
+/* Shared Replay arranger -------------------------------------------------- */
+
+.sd-empty-performance {
+  position: relative;
+  display: grid;
+  min-height: 460px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.sd-empty-performance::before {
+  position: absolute;
+  width: min(460px, 82vw);
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(85 229 208 / 5.5%), transparent 70%);
+  content: '';
+  pointer-events: none;
+}
+
+.stemdeck-web button.sd-empty-source-cta {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(460px, 90%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b7bcc5;
+}
+
+.stemdeck-web button.sd-empty-source-cta:hover,
+.stemdeck-web button.sd-empty-source-cta:focus-visible {
+  border: 0;
+  background: transparent;
+  color: #f1f3f6;
+  box-shadow: none;
+}
+
+.sd-empty-source-cta strong {
+  color: #f1f3f6;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sd-empty-source-cta small {
+  color: #858b95;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sd-empty-source-cta em {
+  margin-top: 3px;
+  color: #5c626c;
+  font-family: 'SF Mono', ui-monospace, monospace;
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.sd-focused-deck .sd-deck-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 43px;
+  padding: 6px 8px 4px;
+}
+
+.sd-deck-identity {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  grid-template-rows: 23px 18px;
+  align-items: center;
+  column-gap: 7px;
+  min-width: 0;
+}
+
+.sd-deck-identity .sd-deck-badge {
+  grid-row: 1;
+}
+
+.sd-deck-identity .sd-deck-title {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.sd-deck-meta {
+  display: flex;
+  grid-column: 2;
+  grid-row: 2;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sd-deck-meta button,
+.sd-deck-live-actions button,
+.sd-deck-live-actions select,
+.sd-deck-density button,
+.sd-deck-spectrum button {
+  height: 18px;
+  border: 1px solid #252a31;
+  border-radius: 7px;
+  background: #0d0f12;
+  color: #858b95;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.sd-deck-meta button {
+  min-width: 72px;
+  padding: 0 9px;
+  border-color: color-mix(in srgb, var(--sd-accent) 52%, #252a31);
+  color: var(--sd-accent);
+}
+
+.sd-deck-live-actions {
+  display: flex;
+  align-items: center;
+  align-self: end;
+  gap: 4px;
+  padding-bottom: 1px;
+}
+
+.sd-deck-live-actions button,
+.sd-deck-live-actions select {
+  min-width: 56px;
+  padding: 0 10px;
+}
+
+.sd-deck-live-actions button.is-active {
+  border-color: #10e6a8;
+  background: rgb(16 230 168 / 10%);
+  color: #10e6a8;
+}
+
+.sd-deck-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px 84px;
+  align-items: stretch;
+  gap: 4px;
+  height: 32px;
+  margin: 0 8px 5px;
+}
+
+.sd-focused-deck .sd-deck-overview .sd-waveform {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+}
+
+.sd-deck-density,
+.sd-deck-spectrum {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.sd-deck-spectrum {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.sd-deck-density button,
+.sd-deck-spectrum button {
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 5px;
+  background: transparent;
+}
+
+.sd-deck-density button.is-active {
+  background: #23272f;
+  color: #f1f3f6;
+}
+
+.sd-deck-spectrum button.is-active {
+  background: rgb(85 229 208 / 17%);
+  color: #55e5d0;
+}
+
+.sd-vertical-wave-shape i {
+  flex: 1 1 auto;
+  max-height: none;
+  border-radius: 50%;
+}
+
+@media (min-width: 881px) and (max-width: 1199px) {
+  .sd-focused-deck .sd-deck-header {
+    height: 33px;
+    min-height: 33px;
+    padding: 4px 7px 3px;
+  }
+
+  .sd-deck-identity {
+    grid-template-columns: 24px minmax(120px, 1fr) auto;
+    grid-template-rows: 23px;
+    column-gap: 5px;
+  }
+
+  .sd-deck-identity .sd-deck-badge,
+  .sd-deck-identity .sd-deck-title,
+  .sd-deck-meta {
+    grid-row: 1;
+  }
+
+  .sd-deck-identity .sd-deck-title {
+    grid-column: 2;
+  }
+
+  .sd-deck-meta {
+    grid-column: 3;
+  }
+
+  .sd-deck-meta button {
+    min-width: 64px;
+    height: 22px;
+  }
+
+  .sd-deck-live-actions {
+    align-self: center;
+  }
+
+  .sd-deck-live-actions button {
+    min-width: 48px;
+    height: 22px;
+  }
+}
+
+@media (min-width: 1200px) and (min-height: 850px) {
+  .sd-app-frame {
+    padding: 20px 16px 22px;
+  }
+
+  .sd-command-bar {
+    height: 50px;
+    min-height: 50px;
+    grid-template-columns: 252px 108px minmax(130px, 1fr) 206px 214px;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .sd-view-nav {
+    grid-template-columns: 72px 92px 80px;
+    gap: 4px;
+  }
+
+  .sd-view-nav button {
+    align-self: center;
+    min-height: 40px;
+  }
+
+  .sd-system-actions {
+    grid-template-columns: 112px 58px 32px;
+    gap: 6px;
+    padding: 5px 0;
+  }
+
+  .sd-system-actions button {
+    height: 38px;
+  }
+
+  .sd-title-block {
+    place-content: center start;
+    padding-left: 112px;
+    text-align: left;
+  }
+
+  .sd-project-clock {
+    height: 48px;
+  }
+
+  .sd-performance-coach {
+    display: flex;
+    min-height: 38px;
+    margin: 0;
+    padding: 4px 7px 4px 13px;
+  }
+
+  .sd-workspace {
+    margin-top: 4px;
+  }
+
+  .sd-performance-stage {
+    height: 824px;
+    margin-top: 4px;
+  }
+
+  .sd-empty-performance {
+    height: 824px;
+    min-height: 824px;
+  }
+
+  .stemdeck-web button.sd-empty-source-cta {
+    transform: translateY(16px);
+  }
+
+  .sd-focused-deck {
+    position: relative;
+    display: block;
+    height: 824px;
+    padding: 3px 0 0;
+  }
+
+  .sd-focused-deck .sd-decks-grid {
+    width: 720px;
+    height: 821px;
+    margin: 0 auto;
+    transform: translateX(-34px);
+  }
+
+  .sd-focused-deck .sd-deck,
+  .sd-focused-deck .sd-deck:nth-child(2) {
+    height: 821px;
+    border-radius: 18px;
+  }
+
+  .sd-focused-deck .sd-deck-header {
+    min-height: 52px;
+    padding: 7px 8px 5px;
+  }
+
+  .sd-deck-identity {
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-rows: 21px 18px;
+  }
+
+  .sd-focused-deck .sd-deck-title span {
+    font-size: 14px;
+  }
+
+  .sd-deck-overview {
+    height: 28px;
+    margin-bottom: 5px;
+  }
+
+  .sd-focused-deck .sd-deck-overview .sd-waveform,
+  .sd-deck-density button,
+  .sd-deck-spectrum button {
+    height: 28px;
+  }
+
+  .sd-stem-wavefield {
+    height: 505px;
+  }
+
+  .sd-stem-wave-column {
+    grid-template-rows: 20px 1fr 54px;
+  }
+
+  .sd-vertical-wave-shape {
+    inset: 10px 20px;
+  }
+
+  .sd-vertical-wave-shape i {
+    min-height: 18px;
+  }
+
+  .sd-focused-deck .sd-deck-transport {
+    height: 27px;
+    margin-bottom: 5px;
+  }
+
+  .sd-focused-deck .sd-deck-mix-band {
+    height: 82px;
+    min-height: 82px;
+    margin-bottom: 5px;
+    padding-top: 6px;
+  }
+
+  .sd-focused-deck .sd-deck-toolbox {
+    min-height: 96px;
+    margin-bottom: 8px;
+  }
+
+  .sd-focused-deck .sd-deck-toolbox > nav {
+    height: 31px;
+  }
+
+  .sd-focused-deck .sd-tool-content {
+    min-height: 54px;
+  }
+
+  .sd-source-dock {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 58px;
+    min-height: 821px;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  .stemdeck-web,
+  .sd-app-frame,
+  .sd-command-bar,
+  .sd-workspace,
+  .sd-performance-stage {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .stemdeck-web,
+  .sd-app-frame {
+    overflow-x: clip;
+  }
+
+  .sd-command-bar {
+    grid-template-columns: minmax(132px, 1fr) auto;
+    grid-template-rows: 54px 54px;
+  }
+
+  .sd-project-clock {
+    display: none;
+  }
+
+  .sd-system-actions {
+    grid-template-columns: 44px 54px 44px;
+    min-width: 152px;
+  }
+
+  .sd-global-transport {
+    grid-template-columns: minmax(108px, 1fr);
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .sd-global-transport button.is-primary {
+    width: min(132px, 100%);
+  }
+
+  .sd-performance-coach {
+    gap: 6px;
+    padding-left: 10px;
+    overflow: hidden;
+  }
+
+  .sd-performance-coach > strong {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sd-scene-buttons {
+    grid-template-columns: repeat(4, 28px) 44px;
+    gap: 3px;
+  }
+
+  .sd-scene-buttons button {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .sd-empty-performance {
+    width: 100%;
+    min-height: 460px;
+  }
+
+  .stemdeck-web button.sd-empty-source-cta {
+    width: calc(100% - 20px);
+  }
+
+  .sd-empty-source-cta small {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

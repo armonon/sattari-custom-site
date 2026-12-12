@@ -1,0 +1,46 @@
+{
+  "baseline": "29767eb40d2d943e8d7fd5fee16f728cf061ce43",
+  "status": "PREPARATION_ONLY",
+  "fixtures": [
+    {
+      "path": "scripts/create-studio-release-fixtures.mjs",
+      "bytes": 2060,
+      "sha256": "0a48adb7510b312b93e7e14ebeb01397900ad3a2ef6c22d22d23e8a331c04970",
+      "provenance": "Source generator; deterministic original synthetic signal.",
+      "classification": "synthetic",
+      "executedThisTask": false
+    },
+    {
+      "path": "scripts/fixtures/window-source.mp3",
+      "bytes": 360620,
+      "sha256": "44b301f9390949ec836d6aadc381c9776348f86f3c3f120965c0f869fe6e34c7",
+      "provenance": "Documented original generated chirp; recipe in docs/WINDOWED_REPLAY_2026-09-24.md. Encoder version not pinned; hash identifies existing bytes.",
+      "classification": "synthetic",
+      "executedThisTask": false
+    },
+    {
+      "path": "scripts/fixtures/window-source.m4a",
+      "bytes": 372582,
+      "sha256": "760c6d7bd65772aa68a1783cd5608616912811c75442d55271262ac5a6647dbd",
+      "provenance": "Documented original generated chirp; recipe in docs/WINDOWED_REPLAY_2026-09-24.md. Encoder version not pinned; hash identifies existing bytes.",
+      "classification": "synthetic",
+      "executedThisTask": false
+    },
+    {
+      "path": "scripts/fixtures/three-minute-source.m4a",
+      "bytes": 2194390,
+      "sha256": "e631e6461544d6f38ef04df88fba39f152879b124ec6899463bae0689bad1c58",
+      "provenance": "QA source describes generated transients; exact generation recipe/ownership chain not established in inspected documents. Exclude from new approved-fixture claims pending provenance confirmation.",
+      "classification": "synthetic",
+      "executedThisTask": false
+    }
+  ],
+  "generatedOutputs": {
+    "release-tone.wav": "8s mono 44100Hz PCM16, 220Hz sine, amplitude 983/32768, 10ms fades; not a tempo/key/separation oracle",
+    "release-project.sattari": "v4 project embedding release tone; declared BPM 120 is metadata, not measured beat content",
+    "future-project.sattari": "v99 schema, no assets; recovery owner negative case",
+    "invalid-audio.wav": "literal non-audio text; recovery owner negative case"
+  },
+  "listeningEvidence": [],
+  "physicalDevicesTested": []
+}

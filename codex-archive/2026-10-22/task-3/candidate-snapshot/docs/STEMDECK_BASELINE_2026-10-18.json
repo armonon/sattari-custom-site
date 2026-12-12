@@ -1,0 +1,16 @@
+{
+  "source_base": "7667f9b224510ef6dccaff64089196ff46499310",
+  "assembly": "Earlier staged SEO/Clean patch, then incremental stem-splitter-seo.patch; all 25 changed/untracked files byte-match stem-seo checkout.",
+  "production_deployment": "6ad51a68879c267f95bc1df6",
+  "retained_manifest_sha256": "3bd62b20e4a09b9b64d16a2d7c9a349b474cf31ecc277f6f22c97e3362ab9236",
+  "retained_manifest_files": 1910,
+  "production_evidence_path": "/Users/lillypad/Documents/Codex/2026-10-18/task-3/stem-release",
+  "production_evidence_sha256": "4be7ea5bfd3b26138c523c8e179678cabe06bf2a04c90374bb0de42fdbe0be4c",
+  "limits": [
+    "Source baseline is not a complete retained production artifact. Preserve the external overlay manifest, Downloads, functions, schedules and edge configuration.",
+    "Do not push or deploy. Repository privacy unresolved.",
+    "No application changes or qualification tests in this baseline assembly.",
+    "Use one isolated dependency installation for the later integrated candidate; no shared-dependency symlink release qualification.",
+    "No simultaneous physical-browser control. Workers own separate checkouts."
+  ]
+}

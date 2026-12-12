@@ -1,0 +1,2273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Stock — Sattari Music</title>
+    <!--
+      Standalone page, deliberately NOT part of the React app.
+
+      Vite copies public/ to dist/ untouched, and Netlify serves real files
+      before applying the /* -> index.html rewrite, so this page never enters
+      the JS bundle. A route added to App.tsx would ship its path to every
+      visitor; this one does not appear anywhere in the site's code.
+
+      That makes the URL unlisted, not secret. It leaks through history, a
+      screenshot, or a shared link, so the password is the real lock and it is
+      enforced in the functions, not here.
+    -->
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f6f4;
+        --panel: #ffffff;
+        --text: #16171a;
+        --muted: #6b6f76;
+        --line: #e2e2df;
+        --accent: #1a1b1e;
+        --danger: #b3261e;
+        --ok: #1f7a3d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131417;
+          --panel: #1c1e22;
+          --text: #f2f2f0;
+          --muted: #9aa0a8;
+          --line: #2c2f35;
+          --accent: #f2f2f0;
+          --danger: #f2857c;
+          --ok: #6ed08f;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .wrap {
+        max-width: 940px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 4rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0 0 0.25rem;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 1.5rem;
+        font-size: 0.95rem;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1.25rem;
+      }
+      .login {
+        max-width: 380px;
+        margin: 12vh auto 0;
+      }
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 0.9rem 0 0.3rem;
+      }
+      input[type='text'],
+      input[type='password'],
+      input[type='number'] {
+        width: 100%;
+        padding: 0.6rem 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+      }
+      input[type='number'] {
+        width: 6.5rem;
+        text-align: right;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        padding: 0.6rem 1rem;
+        cursor: pointer;
+        background: var(--accent);
+        color: var(--panel);
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--text);
+        border-color: var(--line);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .full {
+        width: 100%;
+        margin-top: 1.2rem;
+      }
+      .msg {
+        margin-top: 0.9rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        border: 1px solid var(--line);
+      }
+      .msg.error {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .msg.ok {
+        color: var(--ok);
+        border-color: var(--ok);
+      }
+      .bar {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 1.25rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        text-align: left;
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 0.5rem 0.6rem;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 0.55rem 0.6rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      tr.group td {
+        background: var(--bg);
+        font-weight: 700;
+        font-size: 0.9rem;
+      }
+      .variant {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .state {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .state.out {
+        color: var(--danger);
+        font-weight: 600;
+      }
+      .state.untracked {
+        font-style: italic;
+      }
+      .row-actions {
+        white-space: nowrap;
+      }
+      .hidden {
+        display: none;
+      }
+      textarea,
+      .select {
+        width: 100%;
+        padding: 0.6rem 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text);
+        font: inherit;
+        resize: vertical;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .tab {
+        background: transparent;
+        color: var(--muted);
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        padding: 0.5rem 0.9rem;
+      }
+      .tab.is-active {
+        color: var(--text);
+        border-bottom-color: var(--text);
+      }
+      .thumb {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        margin-top: 0.5rem;
+      }
+      tr.is-hidden-row td {
+        opacity: 0.5;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+      }
+      .stat {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.9rem 1rem;
+      }
+      .stat .label {
+        font-size: 0.7rem;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.35rem;
+      }
+      .stat .value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .stat .sub {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 0.2rem;
+      }
+      .pill {
+        display: inline-block;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        border: 1px solid var(--line);
+      }
+      .pill.paid {
+        color: var(--ok);
+        border-color: var(--ok);
+      }
+      .pill.unpaid {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .pill.oversold {
+        color: var(--panel);
+        background: var(--danger);
+        border-color: var(--danger);
+        margin-left: 0.4rem;
+      }
+      tr.is-oversold td:first-child {
+        box-shadow: inset 3px 0 0 var(--danger);
+      }
+      .oversold-detail {
+        color: var(--danger);
+        font-size: 0.82rem;
+        margin-top: 0.3rem;
+      }
+      .oversold-detail ul,
+      .restore-report ul {
+        margin: 0.2rem 0 0;
+        padding-left: 1.2rem;
+      }
+      .restore-report {
+        overflow-wrap: anywhere;
+      }
+      .restore-report strong {
+        color: var(--ok);
+      }
+      .restore-report p {
+        margin: 0.5rem 0 0;
+      }
+      .restore-report .warn {
+        color: var(--danger);
+        font-weight: 600;
+      }
+      .order-items {
+        color: var(--muted);
+        font-size: 0.82rem;
+        margin-top: 0.2rem;
+      }
+      .note {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 1.25rem;
+      }
+      .global-error {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        margin-bottom: 1rem;
+        padding: 0.8rem 1rem;
+        border-radius: 10px;
+        font-weight: 600;
+        color: var(--panel);
+        background: var(--danger);
+        box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- Page-level failure banner. Sticky so it stays visible while an
+           employee scrolls looking for what went wrong. -->
+      <div id="global-error" class="global-error hidden" role="alert" aria-live="assertive"></div>
+
+      <!-- Sign in -->
+      <section id="login-view" class="card login">
+        <h1>Sattari Music</h1>
+        <p class="sub">Stock and listings. Staff only.</p>
+        <form id="login-form">
+          <label for="staff">Username</label>
+          <input
+            id="staff"
+            type="text"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+          <button class="full" type="submit" id="login-btn">Sign in</button>
+        </form>
+        <div id="login-msg"></div>
+        <p class="note">
+          Changes are recorded against this account. Because everyone shares it, the history shows
+          what changed and when — not which person did it.
+        </p>
+      </section>
+
+      <!-- Stock editor -->
+      <section id="stock-view" class="hidden">
+        <div class="bar">
+          <div>
+            <h1>Shop admin</h1>
+            <p class="sub" id="who"></p>
+          </div>
+          <div>
+            <button class="secondary" id="reload-btn" type="button">Reload</button>
+            <button class="secondary" id="signout-btn" type="button">Sign out</button>
+            <button class="secondary" id="signout-all-btn" type="button">Sign out everywhere</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab is-active" id="tab-stock" type="button">Stock</button>
+          <button class="tab" id="tab-listings" type="button">Listings</button>
+          <button class="tab" id="tab-orders" type="button">Orders</button>
+          <button class="tab" id="tab-bookings" type="button">Studio bookings</button>
+          <button class="tab" id="tab-inquiries" type="button">Inquiries</button>
+          <button class="tab" id="tab-insights" type="button">Site insights</button>
+          <button class="tab" id="tab-backups" type="button">Backups</button>
+        </div>
+
+        <!-- Service inquiries -->
+        <div class="hidden" id="panel-inquiries">
+          <h2 style="font-size:1.2rem">Service inquiries</h2>
+          <p class="note">
+            Newest first. Anything marked <strong>Email not sent</strong> never reached the inbox,
+            so this list is the only place it shows up — reply to those customers directly.
+          </p>
+          <div class="bar" style="margin-bottom: 0.5rem">
+            <p class="state" id="inquiry-summary" style="margin: 0"></p>
+            <select id="inquiry-filter" class="select" style="width: auto" aria-label="Which inquiries">
+              <option value="all">All inquiries</option>
+              <option value="unsent">Needs a reply here (not emailed)</option>
+            </select>
+          </div>
+          <div id="inquiry-msg" role="status"></div>
+          <div id="inquiry-rows"></div>
+          <button class="secondary hidden" id="inquiry-more" type="button" style="margin-top: 1rem">
+            Show older inquiries
+          </button>
+        </div>
+
+        <!-- Backups -->
+        <div class="hidden" id="panel-backups">
+          <div class="card">
+            <div class="bar">
+              <div>
+                <strong>Backups</strong>
+                <div class="state" id="backup-summary">A snapshot is taken automatically every night.</div>
+              </div>
+              <span>
+                <button class="secondary" id="snapshot-btn" type="button">Take one now</button>
+                <button id="download-btn" type="button" style="margin-left:0.4rem">Download current</button>
+              </span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 12rem">Taken</th>
+                  <th>Contents</th>
+                  <th style="width: 13rem"></th>
+                </tr>
+              </thead>
+              <tbody id="backup-rows"></tbody>
+            </table>
+            <div id="backup-msg"></div>
+          </div>
+          <p class="note">
+            <strong>Download current</strong> saves a file to this computer. That is the only copy
+            that survives losing the Netlify account — the nightly snapshots live in the same place
+            as the data they protect, so they cover mistakes and bugs, not account loss. Keep a
+            downloaded copy somewhere else.
+            <br /><br />
+            Orders are not included: Stripe already holds every payment, and a second copy would
+            only ever be the one that disagrees. Product photos are listed but not embedded.
+            Restoring takes a snapshot of the current state first, so an accidental restore can
+            itself be undone.
+          </p>
+        </div>
+
+        <div class="hidden" id="panel-insights">
+          <h2 style="font-size:1.2rem">Site insights</h2>
+          <p class="note">Opt-in counts from the last 90 days (UTC). Not unique visitors, confirmed bookings, completed calls or revenue. Unidentified AI visits cannot be separated from other traffic. Google AI features are included in Google's overall search traffic.</p>
+          <p><a href="https://search.google.com/search-console?resource_id=https%3A%2F%2Fsattarimusic.com%2F" target="_blank" rel="noopener">Open Google Search Console</a></p>
+          <label for="insights-source">Referral source</label>
+          <select id="insights-source"><option value="all">All sources</option><option value="chatgpt">ChatGPT</option><option value="perplexity">Perplexity</option><option value="claude">Claude</option><option value="copilot">Copilot</option><option value="gemini">Gemini</option><option value="google">Google</option><option value="bing">Bing</option><option value="other_referral">Other referral</option><option value="direct">Direct / unknown</option></select>
+          <button type="button" id="insights-refresh" class="secondary">Refresh report</button>
+          <label for="insights-period">Period</label>
+          <select id="insights-period"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="90">Last 90 days</option></select>
+          <p id="insights-status" role="status"></p>
+          <div style="overflow-x:auto"><table><thead><tr><th>Source</th><th>Page group</th><th>Action</th><th>Count</th></tr></thead><tbody id="insights-rows"></tbody></table></div>
+        </div>
+
+        <div class="hidden" id="panel-bookings">
+          <h2 style="font-size:1.2rem">Studio &amp; rehearsal bookings</h2>
+          <div id="booking-setup" class="msg hidden"></div>
+          <div id="booking-msg" role="status"></div>
+          <div id="booking-rows"></div>
+        </div>
+
+        <!-- Orders -->
+        <div class="hidden" id="panel-orders">
+          <div id="order-stuck" role="status"></div>
+          <div class="stat-grid" id="order-stats"></div>
+          <div class="card" style="margin-top: 1rem">
+            <div class="bar" style="margin-bottom: 0.5rem">
+              <strong>Recent orders</strong>
+              <span style="display:flex;gap:0.5rem;align-items:center">
+                <span class="state" id="order-count"></span>
+                <select id="order-filter" class="select" style="width:auto">
+                  <option value="open">Needs action</option>
+                  <option value="all">All orders</option>
+                  <option value="new">New</option>
+                  <option value="packed">Packed</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="collected">Picked up</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 10rem">When</th>
+                  <th>Customer</th>
+                  <th style="width: 6.5rem">Total</th>
+                  <th style="width: 6.5rem">Payment</th>
+                  <th style="width: 15rem">Fulfilment</th>
+                </tr>
+              </thead>
+              <tbody id="order-rows"></tbody>
+            </table>
+            <div id="order-msg"></div>
+          </div>
+          <p class="note">
+            Orders are recorded when Stripe confirms payment, and stock comes down automatically at
+            the same moment. Refunds and payouts stay in the Stripe dashboard — this is a record of
+            what sold, not a replacement for it.
+          </p>
+        </div>
+
+        <div class="card" id="panel-stock">
+          <div class="bar" style="margin-bottom: 0.75rem">
+            <label for="filter" style="margin: 0">Search</label>
+            <input
+              id="filter"
+              type="text"
+              placeholder="Filter by product name"
+              style="flex: 1; min-width: 200px"
+            />
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Option</th>
+                <th style="width: 8rem">On hand</th>
+                <th style="width: 9rem">Status</th>
+                <th style="width: 8rem"></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="bar" style="margin: 1.25rem 0 0">
+            <span class="state" id="dirty-count"></span>
+            <button id="save-btn" type="button" disabled>Save changes</button>
+          </div>
+          <div id="stock-msg"></div>
+        </div>
+
+        <p class="note" id="stock-note">
+          Leave an item <strong>Not tracked</strong> and it always shows as available, exactly as
+          the site behaved before. Set a number and the shop starts showing stock — at zero the
+          product shows <strong>Out of stock</strong> and cannot be bought. Online sales subtract
+          themselves automatically; you only adjust for counter sales and restocks.
+          <strong>Held</strong> units are in a customer's checkout right now: still on the shelf,
+          but not for sale unless that checkout is abandoned.
+        </p>
+
+        <!-- Listings -->
+        <div class="card hidden" id="panel-listings">
+          <div class="bar" style="margin-bottom: 0.5rem">
+            <strong>Products on the site</strong>
+            <button id="new-btn" type="button">Add a product</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th style="width: 8rem">Category</th>
+                <th style="width: 7rem">Price</th>
+                <th style="width: 7rem">Status</th>
+                <th style="width: 12rem"></th>
+              </tr>
+            </thead>
+            <tbody id="listing-rows"></tbody>
+          </table>
+          <div id="listing-msg"></div>
+        </div>
+
+        <p class="note hidden" id="listings-note">
+          <strong>Remove</strong> hides a product from the site — nothing is deleted, and you can
+          put it back at any time. Editing a price here changes what customers are charged at
+          checkout, not just what they see.
+        </p>
+
+        <!-- Add / edit form -->
+        <div class="card hidden" id="panel-editor" style="margin-top: 1.25rem">
+          <div class="bar">
+            <strong id="editor-title">Add a product</strong>
+            <button class="secondary" id="editor-close" type="button">Close</button>
+          </div>
+
+          <label for="f-name">Name</label>
+          <input id="f-name" type="text" placeholder="e.g. 16&quot; Crash Cymbal" />
+
+          <label for="f-category">Category</label>
+          <select id="f-category" class="select"></select>
+
+          <label for="f-price">Price (USD)</label>
+          <input id="f-price" type="number" min="0" step="0.01" style="width: 10rem" />
+
+          <label for="f-description">Description</label>
+          <textarea id="f-description" rows="4"></textarea>
+
+          <label for="f-image">Photo</label>
+          <input id="f-image" type="file" accept="image/jpeg,image/png,image/webp" />
+          <p class="state" id="image-state">
+            Photos are shrunk in your browser before uploading, so they load fast and stay cheap.
+          </p>
+          <div id="image-preview"></div>
+
+          <div class="bar" style="margin-top: 1.25rem">
+            <span class="state" id="editor-hint"></span>
+            <button id="editor-save" type="button">Save</button>
+          </div>
+          <div id="editor-msg"></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var LOGIN_URL = '/api/staff/login';
+        var LOGOUT_URL = '/api/staff/logout';
+        var STOCK_URL = '/api/staff/stock';
+        // sessionStorage, not localStorage: on a shared counter machine the
+        // session should end when the tab closes rather than linger.
+        var TOKEN_KEY = 'sattari_staff_token';
+
+        var el = function (id) {
+          return document.getElementById(id);
+        };
+        var items = [];
+        var edits = Object.create(null);
+
+        function token() {
+          try {
+            return sessionStorage.getItem(TOKEN_KEY) || '';
+          } catch (e) {
+            return '';
+          }
+        }
+
+        function setToken(value) {
+          try {
+            if (value) sessionStorage.setItem(TOKEN_KEY, value);
+            else sessionStorage.removeItem(TOKEN_KEY);
+          } catch (e) {
+            /* private mode — session simply will not persist */
+          }
+        }
+
+        // localStorage, unlike the session: this token grants nothing by
+        // itself. It only lets this browser keep signing in on its own
+        // attempt limit while someone elsewhere is guessing passwords, so it
+        // has to outlive the tab. Signing out leaves it in place.
+        var DEVICE_KEY = 'sattari_staff_device';
+
+        function deviceToken() {
+          try {
+            return localStorage.getItem(DEVICE_KEY) || '';
+          } catch (e) {
+            return '';
+          }
+        }
+
+        function setDeviceToken(value) {
+          try {
+            if (value) localStorage.setItem(DEVICE_KEY, value);
+          } catch (e) {
+            /* storage blocked — sign-in still works, on the shared limit */
+          }
+        }
+
+        function message(target, text, kind) {
+          var box = el(target);
+          if (!box) return;
+          if (!text) {
+            box.innerHTML = '';
+            return;
+          }
+          box.innerHTML = '';
+          var div = document.createElement('div');
+          div.className = 'msg ' + (kind || '');
+          div.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+          div.textContent = text;
+          box.appendChild(div);
+          // An error below the fold is an error nobody sees.
+          if (kind === 'error' && div.scrollIntoView) {
+            div.scrollIntoView({ block: 'nearest' });
+          }
+        }
+
+        // Page-level banner. Panel messages are easy to miss when the failure
+        // happened somewhere the employee is not looking.
+        function banner(text) {
+          var bar = el('global-error');
+          if (!bar) return;
+          bar.textContent = text;
+          bar.classList.remove('hidden');
+          if (bar.scrollIntoView) bar.scrollIntoView({ block: 'nearest' });
+        }
+
+        function clearBanner() {
+          var bar = el('global-error');
+          if (bar) bar.classList.add('hidden');
+        }
+
+        function show(view) {
+          el('login-view').classList.toggle('hidden', view !== 'login');
+          el('stock-view').classList.toggle('hidden', view !== 'stock');
+        }
+
+        function variantLabel(item) {
+          var parts = [];
+          if (item.size) parts.push(item.size);
+          if (item.color) parts.push(item.color);
+          return parts.length ? parts.join(' · ') : '—';
+        }
+
+        function currentValue(item) {
+          return Object.prototype.hasOwnProperty.call(edits, item.key)
+            ? edits[item.key]
+            : item.quantity;
+        }
+
+        function render() {
+          var filter = el('filter').value.trim().toLowerCase();
+          var tbody = el('rows');
+          tbody.innerHTML = '';
+
+          var lastSlug = null;
+          var shown = 0;
+
+          items.forEach(function (item) {
+            if (filter && item.name.toLowerCase().indexOf(filter) === -1) return;
+            shown += 1;
+
+            if (item.slug !== lastSlug) {
+              lastSlug = item.slug;
+              var groupRow = document.createElement('tr');
+              groupRow.className = 'group';
+              var groupCell = document.createElement('td');
+              groupCell.colSpan = 5;
+              groupCell.textContent = item.name;
+              groupRow.appendChild(groupCell);
+              tbody.appendChild(groupRow);
+            }
+
+            var value = currentValue(item);
+            var tr = document.createElement('tr');
+
+            var nameCell = document.createElement('td');
+            nameCell.className = 'variant';
+            nameCell.textContent = item.category || '';
+            tr.appendChild(nameCell);
+
+            var variantCell = document.createElement('td');
+            variantCell.className = 'variant';
+            variantCell.textContent = variantLabel(item);
+            tr.appendChild(variantCell);
+
+            var qtyCell = document.createElement('td');
+            var input = document.createElement('input');
+            input.type = 'number';
+            input.min = '0';
+            input.step = '1';
+            input.value = value === null || value === undefined ? '' : String(value);
+            input.placeholder = 'Not tracked';
+            input.addEventListener('input', function () {
+              var raw = input.value.trim();
+              edits[item.key] = raw === '' ? null : Math.max(0, Math.floor(Number(raw) || 0));
+              updateDirty();
+              updateStatusCell(tr, item);
+            });
+            qtyCell.appendChild(input);
+            tr.appendChild(qtyCell);
+
+            var statusCell = document.createElement('td');
+            statusCell.className = 'status-cell';
+            tr.appendChild(statusCell);
+
+            var actionCell = document.createElement('td');
+            actionCell.className = 'row-actions';
+            var stopBtn = document.createElement('button');
+            stopBtn.className = 'secondary';
+            stopBtn.type = 'button';
+            stopBtn.textContent = 'Stop tracking';
+            stopBtn.addEventListener('click', function () {
+              edits[item.key] = null;
+              input.value = '';
+              updateDirty();
+              updateStatusCell(tr, item);
+            });
+            actionCell.appendChild(stopBtn);
+            tr.appendChild(actionCell);
+
+            tbody.appendChild(tr);
+            updateStatusCell(tr, item);
+          });
+
+          if (!shown) {
+            var empty = document.createElement('tr');
+            var cell = document.createElement('td');
+            cell.colSpan = 5;
+            cell.className = 'state';
+            cell.textContent = 'No products match that search.';
+            empty.appendChild(cell);
+            tbody.appendChild(empty);
+          }
+        }
+
+        function updateStatusCell(tr, item) {
+          var cell = tr.querySelector('.status-cell');
+          if (!cell) return;
+          var value = currentValue(item);
+          // Reserved by customers who are in checkout right now.
+          var held = item.held || 0;
+
+          if (value === null || value === undefined) {
+            cell.className = 'status-cell state untracked';
+            cell.textContent = 'Not tracked';
+          } else if (value <= 0) {
+            cell.className = 'status-cell state out';
+            cell.textContent = 'Out of stock' + (held ? ' · ' + held + ' held' : '');
+          } else if (held) {
+            var free = Math.max(0, value - held);
+            cell.className = 'status-cell state' + (free ? '' : ' out');
+            cell.textContent = value + ' on hand · ' + held + ' held · ' + free + ' available';
+          } else {
+            cell.className = 'status-cell state';
+            cell.textContent = value + ' on hand';
+          }
+          cell.title = held ? held + ' in customer checkouts right now' : '';
+        }
+
+        function updateDirty() {
+          var count = 0;
+          items.forEach(function (item) {
+            if (!Object.prototype.hasOwnProperty.call(edits, item.key)) return;
+            if (edits[item.key] !== item.quantity) count += 1;
+          });
+          el('dirty-count').textContent = count
+            ? count + ' unsaved change' + (count === 1 ? '' : 's')
+            : 'No unsaved changes';
+          el('save-btn').disabled = count === 0;
+        }
+
+        // Nothing here fails quietly. Staff need to know that a save did not
+        // happen and what to do about it, so every failure produces a specific
+        // sentence rather than a spinner that stops.
+        function explainStatus(status, serverMessage) {
+          if (serverMessage) return serverMessage;
+          if (status === 403) return 'You are not allowed to do that.';
+          if (status === 404) return 'That item no longer exists. Reload and try again.';
+          if (status === 409) return 'Someone else changed this at the same time. Reload and redo it.';
+          if (status === 413) return 'That file is too large.';
+          if (status === 429) return 'Too many attempts. Wait a moment and try again.';
+          if (status >= 500) {
+            return 'The server had a problem (' + status + '). Nothing was saved. Try again in a moment.';
+          }
+          return 'Request failed (' + status + '). Nothing was saved.';
+        }
+
+        async function api(url, options) {
+          var opts = options || {};
+          // A 401 from sign-in itself is a wrong username or password, not
+          // an expired session, and belongs under the form, not in a banner.
+          var signingIn = url === LOGIN_URL;
+          opts.headers = Object.assign(
+            { 'Content-Type': 'application/json' },
+            opts.headers || {},
+            token() ? { Authorization: 'Bearer ' + token() } : {}
+          );
+
+          // Distinguish "the shop's internet is down" from "the server said
+          // no" — they need completely different responses from staff.
+          if (navigator.onLine === false) {
+            banner('You are offline. Nothing can be saved until the internet is back.');
+            throw new Error('You are offline. Nothing was saved.');
+          }
+
+          var response;
+          try {
+            response = await fetch(url, opts);
+          } catch (networkError) {
+            banner('Could not reach the server. Check the internet connection — nothing was saved.');
+            throw new Error('Could not reach the server. Nothing was saved.');
+          }
+
+          var payload = {};
+          try {
+            payload = await response.json();
+          } catch (e) {
+            /* not every response carries JSON */
+          }
+
+          if (response.status === 401 && !signingIn) {
+            setToken('');
+            show('login');
+            message('login-msg', 'Your session expired. Sign in again.', 'error');
+            throw new Error('unauthorized');
+          }
+
+          if (!response.ok) {
+            var text = explainStatus(response.status, payload.error);
+            if (!signingIn) banner(text);
+            throw new Error(text);
+          }
+
+          clearBanner();
+          return payload;
+        }
+
+        async function loadStock() {
+          var data = await api(STOCK_URL, { method: 'GET' });
+          items = data.items || [];
+          edits = Object.create(null);
+          el('who').textContent = 'Signed in as ' + (data.staff || '');
+          render();
+          updateDirty();
+          show('stock');
+          if (location.hash === '#bookings') { showTab('bookings'); await loadBookings(); }
+          if (location.hash === '#inquiries') { showTab('inquiries'); await loadInquiries(); }
+        }
+
+        el('login-form').addEventListener('submit', async function (submitEvent) {
+          submitEvent.preventDefault();
+          message('login-msg', '');
+          el('login-btn').disabled = true;
+
+          try {
+            var data = await api(LOGIN_URL, {
+              method: 'POST',
+              body: JSON.stringify({
+                staff: el('staff').value,
+                password: el('password').value,
+                device: deviceToken() || undefined,
+              }),
+            });
+            setToken(data.token);
+            setDeviceToken(data.deviceToken);
+            el('password').value = '';
+            await loadStock();
+          } catch (error) {
+            if (error.message !== 'unauthorized') {
+              message('login-msg', error.message, 'error');
+            }
+          } finally {
+            el('login-btn').disabled = false;
+          }
+        });
+
+        el('save-btn').addEventListener('click', async function () {
+          var updates = [];
+          items.forEach(function (item) {
+            if (!Object.prototype.hasOwnProperty.call(edits, item.key)) return;
+            if (edits[item.key] === item.quantity) return;
+            updates.push({ key: item.key, quantity: edits[item.key] });
+          });
+
+          if (!updates.length) return;
+
+          el('save-btn').disabled = true;
+          message('stock-msg', '');
+
+          try {
+            var data = await api(STOCK_URL, {
+              method: 'POST',
+              body: JSON.stringify({ updates: updates }),
+            });
+            items = data.items || items;
+            edits = Object.create(null);
+            render();
+            updateDirty();
+            message('stock-msg', 'Saved. The shop is showing these numbers now.', 'ok');
+          } catch (error) {
+            if (error.message !== 'unauthorized') {
+              message('stock-msg', error.message, 'error');
+              el('save-btn').disabled = false;
+            }
+          }
+        });
+
+        el('reload-btn').addEventListener('click', function () {
+          message('stock-msg', '');
+          // Refresh whatever is on screen, not just stock.
+          if (!el('panel-orders').classList.contains('hidden')) return loadOrders();
+          if (!el('panel-bookings').classList.contains('hidden')) return loadBookings();
+          if (!el('panel-inquiries').classList.contains('hidden')) return loadInquiries();
+          if (!el('panel-listings').classList.contains('hidden')) return loadListings();
+          loadStock().catch(function (error) {
+            if (error.message !== 'unauthorized') message('stock-msg', error.message, 'error');
+          });
+        });
+
+        // Ends the session on the server as well, so a copy of the token (a
+        // shared machine, a screenshot of dev tools) stops working now rather
+        // than when it expires. The tab forgets the token either way.
+        async function signOut(everywhere) {
+          var current = token();
+          // 'confirmed', 'ended' (this sign-in had already expired or been
+          // revoked) or 'unconfirmed' (no answer, or the server failed).
+          var outcome = current ? 'unconfirmed' : 'ended';
+          if (current) {
+            try {
+              var response = await fetch(LOGOUT_URL, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: 'Bearer ' + current,
+                },
+                body: JSON.stringify({ everywhere: everywhere }),
+              });
+              outcome = response.ok ? 'confirmed' : response.status === 401 ? 'ended' : 'unconfirmed';
+            } catch (e) {
+              outcome = 'unconfirmed';
+            }
+          }
+          setToken('');
+          items = [];
+          edits = Object.create(null);
+          show('login');
+          if (outcome === 'confirmed' || (outcome === 'ended' && !everywhere)) {
+            // For this device alone, an already-ended sign-in is the goal.
+            message('login-msg', everywhere ? 'Signed out on every device.' : 'Signed out.', 'ok');
+          } else if (everywhere && outcome === 'ended') {
+            // An ended sign-in cannot sign the others out: nothing happened
+            // to them, and saying otherwise would leave a lost device signed in.
+            message(
+              'login-msg',
+              'This sign-in had already ended, so the other devices were NOT signed out. Sign in again, then press Sign out everywhere again.',
+              'error'
+            );
+          } else {
+            message(
+              'login-msg',
+              everywhere
+                ? 'Signed out on this device, but the server did not confirm signing out the other devices. Sign in and press Sign out everywhere again once the connection is back.'
+                : 'Signed out on this device, but the server did not confirm it. Sign in and sign out again once the connection is back.',
+              'error'
+            );
+          }
+        }
+
+        el('signout-btn').addEventListener('click', function () {
+          signOut(false);
+        });
+
+        el('signout-all-btn').addEventListener('click', function () {
+          if (!window.confirm('Sign out every device that is signed in to this page, including this one?')) return;
+          signOut(true);
+        });
+
+        el('filter').addEventListener('input', render);
+
+        /* ---------------------------------------------------------------
+           Listings
+           --------------------------------------------------------------- */
+
+        var CATALOG_URL = '/api/staff/catalog';
+        var IMAGE_URL = '/api/staff/image';
+        var CATEGORIES = [
+          { key: 'cymbals', title: 'Cymbals' },
+          { key: 'sticks', title: 'Sticks' },
+          { key: 'essentials', title: 'Essentials & Accessories' },
+          { key: 'violins', title: 'Violins' },
+          { key: 'guitar-bass', title: 'Guitar & Bass' },
+        ];
+
+        var listings = [];
+        var editing = null;
+        var pendingImage = '';
+
+        function showTab(which) {
+          ['stock', 'listings', 'orders', 'bookings', 'inquiries', 'backups', 'insights'].forEach(function (name) {
+            el('tab-' + name).classList.toggle('is-active', which === name);
+          });
+          el('panel-inquiries').classList.toggle('hidden', which !== 'inquiries');
+          el('panel-stock').classList.toggle('hidden', which !== 'stock');
+          el('stock-note').classList.toggle('hidden', which !== 'stock');
+          el('panel-listings').classList.toggle('hidden', which !== 'listings');
+          el('listings-note').classList.toggle('hidden', which !== 'listings');
+          el('panel-orders').classList.toggle('hidden', which !== 'orders');
+          el('panel-bookings').classList.toggle('hidden', which !== 'bookings');
+          el('panel-insights').classList.toggle('hidden', which !== 'insights');
+          el('panel-backups').classList.toggle('hidden', which !== 'backups');
+          if (which !== 'listings') el('panel-editor').classList.add('hidden');
+        }
+
+        el('tab-stock').addEventListener('click', function () {
+          showTab('stock');
+        });
+        el('tab-listings').addEventListener('click', function () {
+          showTab('listings');
+          if (!listings.length) loadListings();
+        });
+        el('tab-orders').addEventListener('click', function () {
+          showTab('orders');
+          loadOrders();
+        });
+        el('tab-backups').addEventListener('click', function () {
+          showTab('backups');
+          loadBackups();
+        });
+
+        el('tab-bookings').addEventListener('click', function () {
+          showTab('bookings');
+          loadBookings();
+        });
+
+        el('tab-inquiries').addEventListener('click', function () {
+          showTab('inquiries');
+          loadInquiries();
+        });
+
+        /* ---------------------------------------------------------------
+           Inquiries. Customer text is only ever set with textContent.
+           --------------------------------------------------------------- */
+
+        var INQUIRIES_URL = '/api/staff/inquiries';
+        var EMAIL_PROBLEMS = {
+          'not-configured': 'Email is not set up, so this was never emailed.',
+          limit: 'Held back by the email safety limit (too many inquiries at once), so this was never emailed.',
+          provider: 'The email service rejected it, so this was never emailed.',
+        };
+
+        // One page at a time, newest first. "Show older" appends the next
+        // page; changing the filter or reloading starts again from the top.
+        var inquiryList = [];
+        var inquiryNext = null;
+
+        function inquiryRow(item) {
+          var row = document.createElement('article');
+          row.style.cssText = 'border-bottom:1px solid var(--line);padding:1.2rem 0;overflow-wrap:anywhere';
+          if (item.handledAt) row.style.opacity = '0.6';
+
+          var title = document.createElement('h3');
+          title.style.cssText = 'font-size:1rem;margin:0 0 .35rem';
+          title.textContent = (item.serviceLabel || item.service || 'Inquiry') + ' · ' + fmtWhen(item.recordedAt);
+          row.appendChild(title);
+
+          if (!item.emailSent) {
+            var flag = document.createElement('span');
+            flag.className = 'pill unpaid';
+            flag.textContent = 'Email not sent';
+            row.appendChild(flag);
+            var why = document.createElement('p');
+            why.className = 'state out';
+            why.textContent = EMAIL_PROBLEMS[item.emailError] || 'This inquiry was not emailed. Reply to the customer directly.';
+            row.appendChild(why);
+          }
+
+          var contact = document.createElement('p');
+          contact.textContent = item.name + ' | ' + item.email + (item.phone ? ' | ' + item.phone : '');
+          row.appendChild(contact);
+
+          var details = document.createElement('p');
+          details.style.whiteSpace = 'pre-wrap';
+          details.textContent = item.details || '';
+          row.appendChild(details);
+
+          var meta = document.createElement('p');
+          meta.className = 'state';
+          meta.textContent = (item.source ? item.source + ' | ' : '') + item.id +
+            (item.handledAt ? ' | Handled by ' + (item.handledBy || 'staff') + ', ' + fmtWhen(item.handledAt) : '');
+          row.appendChild(meta);
+
+          var toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'secondary';
+          toggle.textContent = item.handledAt ? 'Mark not handled' : 'Mark handled';
+          toggle.addEventListener('click', async function () {
+            toggle.disabled = true;
+            message('inquiry-msg', '');
+            try {
+              await api(INQUIRIES_URL, {
+                method: 'POST',
+                body: JSON.stringify({ id: item.id, action: item.handledAt ? 'reopen' : 'handled' }),
+              });
+              await loadInquiries();
+            } catch (error) {
+              if (error.message !== 'unauthorized') message('inquiry-msg', error.message, 'error');
+              toggle.disabled = false;
+            }
+          });
+          row.appendChild(toggle);
+          return row;
+        }
+
+        function renderInquiries(data) {
+          var rows = el('inquiry-rows');
+          rows.replaceChildren();
+          var unsentOnly = el('inquiry-filter').value === 'unsent';
+          var unsent = data.unsentTotal || 0;
+          var total = unsentOnly ? unsent : data.total || 0;
+          // Older inquiries are checked a batch per load until all have been.
+          var checking = data.indexing
+            ? 'Still checking older inquiries for ones that need a reply — press Reload to continue.'
+            : '';
+          el('inquiry-summary').textContent = inquiryList.length
+            ? 'Showing ' + inquiryList.length + ' of ' + total +
+              (!unsentOnly && unsent
+                ? ' · ' + unsent + ' not emailed and not handled — choose "Needs a reply here" to see only those'
+                : '') +
+              (checking ? ' · ' + checking : '')
+            : checking;
+          el('inquiry-more').classList.toggle('hidden', !inquiryNext);
+          if (!inquiryList.length) {
+            rows.textContent = unsentOnly
+              ? checking
+                ? 'None found yet.'
+                : 'Nothing is waiting: every inquiry was emailed or has been handled.'
+              : 'No inquiries stored yet.';
+            return;
+          }
+          inquiryList.forEach(function (item) {
+            rows.appendChild(inquiryRow(item));
+          });
+        }
+
+        async function loadInquiries(older) {
+          message('inquiry-msg', '');
+          var query = '?filter=' + encodeURIComponent(el('inquiry-filter').value) + '&limit=50' +
+            (older && inquiryNext ? '&before=' + encodeURIComponent(inquiryNext) : '');
+          el('inquiry-more').disabled = true;
+          try {
+            var data = await api(INQUIRIES_URL + query, { method: 'GET' });
+            inquiryList = older ? inquiryList.concat(data.inquiries || []) : data.inquiries || [];
+            inquiryNext = data.nextBefore || null;
+            renderInquiries(data);
+          } catch (error) {
+            if (error.message !== 'unauthorized') message('inquiry-msg', error.message, 'error');
+          } finally {
+            el('inquiry-more').disabled = false;
+          }
+        }
+
+        el('inquiry-filter').addEventListener('change', function () {
+          loadInquiries(false);
+        });
+        el('inquiry-more').addEventListener('click', function () {
+          loadInquiries(true);
+        });
+
+        var insightsDays = [];
+        function renderInsights() {
+          var source = el('insights-source').value;
+          var totals = {};
+          var cutoff = new Date(Date.now() - (Number(el('insights-period').value) - 1) * 86400000).toISOString().slice(0, 10);
+          insightsDays.forEach(function (day) {
+            if (day.date < cutoff) return;
+            Object.entries(day.counts).forEach(function (entry) {
+              if (source === 'all' || entry[0].split('|')[0] === source) totals[entry[0]] = (totals[entry[0]] || 0) + entry[1];
+            });
+          });
+          var rows = el('insights-rows');
+          rows.replaceChildren();
+          Object.entries(totals).sort(function (a, b) { return b[1] - a[1]; }).forEach(function (entry) {
+            var tr = document.createElement('tr');
+            entry[0].split('|').concat([String(entry[1])]).forEach(function (value) {
+              var td = document.createElement('td'); td.textContent = value; tr.appendChild(td);
+            });
+            rows.appendChild(tr);
+          });
+          el('insights-status').textContent = Object.keys(totals).length ? 'Aggregate action counts. Only visitors who allowed measurement are included.' : 'No measurements for this selection yet. Reports start after publication and visitor opt-in.';
+        }
+        async function loadInsights() {
+          el('insights-status').textContent = 'Loading report...';
+          try { var data = await api('/api/staff/insights', { method: 'GET' }); insightsDays = data.days; renderInsights(); }
+          catch (error) { el('insights-status').textContent = error.message || 'Unable to load report.'; }
+        }
+        el('tab-insights').addEventListener('click', function () { showTab('insights'); loadInsights(); });
+        el('insights-refresh').addEventListener('click', loadInsights);
+        el('insights-source').addEventListener('change', renderInsights);
+        el('insights-period').addEventListener('change', renderInsights);
+
+        async function loadBookings() {
+          try {
+            var data = await api('/api/staff/bookings', { method: 'GET' });
+            var setup = el('booking-setup');
+            setup.classList.toggle('hidden', !data.setupMissing.length);
+            setup.textContent = data.setupMissing.length ? 'Online booking is disabled. Setup needed: ' + data.setupMissing.join('; ') + '.' : '';
+            var rows = el('booking-rows');
+            rows.replaceChildren();
+            if (!data.bookings.length) rows.textContent = 'No studio requests yet.';
+            data.bookings.forEach(function (booking) {
+              var row = document.createElement('article');
+              row.style.cssText = 'border-bottom:1px solid var(--line);padding:1.2rem 0;overflow-wrap:anywhere';
+              var title = document.createElement('h3');
+              title.style.cssText = 'font-size:1rem;margin:0 0 .5rem';
+              var start = booking.startHour;
+              function hour(h) { return (h % 12 || 12) + (h >= 12 && h < 24 ? ' PM' : ' AM'); }
+              title.textContent = booking.date + ' | ' + hour(start) + ' - ' + hour(start + booking.hours) + ' (Los Angeles) | $' + (booking.amountCents / 100);
+              row.appendChild(title);
+              var labels = { requested: 'Awaiting approval', approving: 'Preparing payment link', awaiting_payment: 'Approved - awaiting payment', paid: 'Booked and paid', declined: 'Declined', cancelled: 'Cancelled', expired: 'Payment link expired', needs_review: 'Payment needs review' };
+              var status = document.createElement('strong');
+              status.textContent = labels[booking.status] || booking.status;
+              row.appendChild(status);
+              // A payment Stripe took that the booking cannot account for.
+              // Nothing retries it: staff check Stripe, then keep or release.
+              var review = booking.paymentReview;
+              if (review && !review.resolution) {
+                var reviewNote = document.createElement('p');
+                reviewNote.className = 'state out';
+                reviewNote.textContent = 'Check this payment in Stripe: ' + review.reason +
+                  (review.amountTotal != null ? ' Paid: $' + (review.amountTotal / 100).toFixed(2) + '.' : '') +
+                  (review.paymentIntentId ? ' Payment: ' + review.paymentIntentId + '.' : '') +
+                  (booking.status === 'needs_review'
+                    ? ' Keep the booking if the payment is right, or refund it in Stripe and release the time.'
+                    : '');
+                row.appendChild(reviewNote);
+              }
+              if (booking.status === 'requested' && booking.approvalError) {
+                var refused = document.createElement('p');
+                refused.className = 'state out';
+                refused.textContent = 'Stripe refused the last payment link (' + booking.approvalError.code + ', ' + fmtWhen(booking.approvalError.at) + '). Nothing was sent or charged.';
+                row.appendChild(refused);
+              }
+              var contact = document.createElement('p');
+              contact.textContent = booking.name + ' | ' + booking.email + (booking.phone ? ' | ' + booking.phone : '');
+              row.appendChild(contact);
+              var notes = document.createElement('p');
+              notes.textContent = booking.purpose + (booking.notes ? ': ' + booking.notes : '');
+              row.appendChild(notes);
+              var notice = document.createElement('p');
+              notice.className = 'state';
+              notice.textContent = Object.entries(booking.notifications || {}).map(function (entry) { return entry[0] + ': ' + (entry[1].state === 'sent' ? 'accepted by provider' : entry[1].state) + (entry[1].reason ? ' (' + entry[1].reason + ')' : ''); }).join(' | ');
+              row.appendChild(notice);
+              var actions = document.createElement('div');
+              actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:.5rem';
+              var choices = [];
+              if (booking.status === 'requested') choices.push(['approve', 'Approve & email payment link'], ['decline', 'Decline']);
+              if (booking.status === 'approving') choices.push(['approve', 'Retry approval'], ['sync', 'Check Stripe']);
+              if (booking.status === 'awaiting_payment') choices.push(['sync', 'Check payment'], ['cancel', 'Cancel unpaid reservation']);
+              if (booking.status === 'needs_review') choices.push(['confirm', 'Keep booking (payment checked)'], ['release', 'Release time (after refund)']);
+              if (Object.values(booking.notifications || {}).some(function (n) { return n.state === 'failed'; })) choices.push(['retry', 'Retry notifications']);
+              choices.forEach(function (choice) {
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = choice[0] === 'approve' ? '' : 'secondary';
+                button.textContent = choice[1];
+                button.addEventListener('click', async function () {
+                  if (['approve', 'decline', 'cancel', 'confirm', 'release'].includes(choice[0]) && !window.confirm(choice[1] + ' for ' + booking.name + ' on ' + booking.date + '?')) return;
+                  actions.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+                  message('booking-msg', '');
+                  try {
+                    await api('/api/staff/bookings', { method: 'POST', body: JSON.stringify({ id: booking.id, action: choice[0] }) });
+                    await loadBookings();
+                    message('booking-msg', 'Updated. Check the booking and notification status below.', 'ok');
+                  } catch (error) {
+                    if (error.message !== 'unauthorized') message('booking-msg', error.message, 'error');
+                    actions.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+                  }
+                });
+                actions.appendChild(button);
+              });
+              row.appendChild(actions);
+              var reference = document.createElement('p');
+              reference.className = 'state';
+              reference.textContent = booking.id + (booking.checkoutSessionId ? ' | Stripe: ' + booking.checkoutSessionId : '');
+              row.appendChild(reference);
+              rows.appendChild(row);
+            });
+          } catch (error) {
+            if (error.message !== 'unauthorized') message('booking-msg', error.message, 'error');
+          }
+        }
+
+        function money(value) {
+          return typeof value === 'number' ? '$' + value.toFixed(2) : '—';
+        }
+
+        function renderListings() {
+          var tbody = el('listing-rows');
+          tbody.innerHTML = '';
+
+          listings.forEach(function (item) {
+            var tr = document.createElement('tr');
+            if (item.hidden) tr.className = 'is-hidden-row';
+
+            var nameCell = document.createElement('td');
+            nameCell.textContent = item.name;
+            if (item.origin === 'added') {
+              var tag = document.createElement('span');
+              tag.className = 'state';
+              tag.textContent = ' (added here)';
+              nameCell.appendChild(tag);
+            }
+            tr.appendChild(nameCell);
+
+            var categoryCell = document.createElement('td');
+            categoryCell.className = 'variant';
+            categoryCell.textContent = item.category || '';
+            tr.appendChild(categoryCell);
+
+            var priceCell = document.createElement('td');
+            priceCell.textContent = item.sizes ? 'from ' + money(item.price) : money(item.price);
+            tr.appendChild(priceCell);
+
+            var statusCell = document.createElement('td');
+            statusCell.className = 'state' + (item.hidden ? ' out' : '');
+            statusCell.textContent = item.hidden ? 'Removed' : 'On the site';
+            tr.appendChild(statusCell);
+
+            var actionCell = document.createElement('td');
+            actionCell.className = 'row-actions';
+
+            var editBtn = document.createElement('button');
+            editBtn.className = 'secondary';
+            editBtn.type = 'button';
+            editBtn.textContent = 'Edit';
+            editBtn.addEventListener('click', function () {
+              openEditor(item);
+            });
+            actionCell.appendChild(editBtn);
+
+            var toggleBtn = document.createElement('button');
+            toggleBtn.className = 'secondary';
+            toggleBtn.type = 'button';
+            toggleBtn.style.marginLeft = '0.4rem';
+            toggleBtn.textContent = item.hidden ? 'Put back' : 'Remove';
+            toggleBtn.addEventListener('click', function () {
+              saveCatalog({ action: item.hidden ? 'show' : 'hide', slug: item.slug });
+            });
+            actionCell.appendChild(toggleBtn);
+
+            tr.appendChild(actionCell);
+            tbody.appendChild(tr);
+          });
+        }
+
+        async function loadListings() {
+          try {
+            var data = await api(CATALOG_URL, { method: 'GET' });
+            listings = data.listings || [];
+            renderListings();
+          } catch (error) {
+            if (error.message !== 'unauthorized') {
+              message('listing-msg', error.message, 'error');
+            }
+          }
+        }
+
+        async function saveCatalog(payload) {
+          message('listing-msg', '');
+          try {
+            var data = await api(CATALOG_URL, { method: 'POST', body: JSON.stringify(payload) });
+            listings = data.listings || listings;
+            renderListings();
+            message('listing-msg', 'Saved.', 'ok');
+            return true;
+          } catch (error) {
+            if (error.message !== 'unauthorized') {
+              message('listing-msg', error.message, 'error');
+            }
+            return false;
+          }
+        }
+
+        function fillCategories() {
+          var select = el('f-category');
+          select.innerHTML = '';
+          CATEGORIES.forEach(function (category) {
+            var option = document.createElement('option');
+            option.value = category.key;
+            option.textContent = category.title;
+            select.appendChild(option);
+          });
+        }
+
+        function openEditor(item) {
+          editing = item || null;
+          pendingImage = '';
+          fillCategories();
+
+          el('editor-title').textContent = item ? 'Edit ' + item.name : 'Add a product';
+          el('f-name').value = item ? item.name : '';
+          el('f-category').value = item ? item.category || 'essentials' : 'essentials';
+          el('f-price').value = item && typeof item.price === 'number' ? item.price : '';
+          el('f-description').value = item ? item.description || '' : '';
+          el('f-image').value = '';
+          el('image-preview').innerHTML = '';
+          message('editor-msg', '');
+
+          el('editor-hint').textContent =
+            item && item.sizes
+              ? 'This product has sizes with their own prices; editing the price here sets the base price only.'
+              : '';
+
+          el('panel-editor').classList.remove('hidden');
+          el('panel-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        el('new-btn').addEventListener('click', function () {
+          openEditor(null);
+        });
+        el('editor-close').addEventListener('click', function () {
+          el('panel-editor').classList.add('hidden');
+          editing = null;
+        });
+
+        // Shrink in the browser before uploading. Bandwidth is the biggest
+        // recurring cost on this site, and a 4MB phone photo costs roughly
+        // twenty times what a resized one does — every time a customer loads
+        // the page. Doing it here also avoids adding an image library to the
+        // server.
+        function resizeImage(file, maxEdge, quality) {
+          return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onerror = function () {
+              reject(new Error('That file could not be read.'));
+            };
+            reader.onload = function () {
+              var img = new Image();
+              img.onerror = function () {
+                reject(new Error('That file is not an image we can read.'));
+              };
+              img.onload = function () {
+                var scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+
+                var ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                // JPEG for photographs: a resized PNG of a photo is often
+                // larger than the original.
+                resolve(canvas.toDataURL('image/jpeg', quality));
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        var ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+        el('f-image').addEventListener('change', async function () {
+          var file = el('f-image').files && el('f-image').files[0];
+          if (!file) return;
+
+          pendingImage = '';
+          el('image-preview').innerHTML = '';
+          message('editor-msg', '');
+
+          // Check the obvious problems here, with a plain sentence, rather
+          // than letting the upload fail later for a reason nobody can act on.
+          if (ACCEPTED_IMAGE_TYPES.indexOf(file.type) === -1) {
+            var what = file.type || 'an unknown type';
+            el('image-state').textContent = '';
+            message(
+              'editor-msg',
+              'That file is ' + what + '. Photos must be JPEG, PNG, or WebP. ' +
+                'HEIC photos from an iPhone need converting first — opening them in Preview and ' +
+                'exporting as JPEG works.',
+              'error'
+            );
+            el('f-image').value = '';
+            return;
+          }
+
+          if (file.size > 25 * 1024 * 1024) {
+            el('image-state').textContent = '';
+            message(
+              'editor-msg',
+              'That photo is ' + (file.size / 1024 / 1024).toFixed(1) +
+                'MB, which is too big to process in the browser. Use a smaller photo.',
+              'error'
+            );
+            el('f-image').value = '';
+            return;
+          }
+
+          el('image-state').textContent = 'Shrinking…';
+          try {
+            var dataUrl = await resizeImage(file, 1400, 0.82);
+            pendingImage = dataUrl;
+
+            var approxKb = Math.round((dataUrl.length * 0.75) / 1024);
+            el('image-state').textContent =
+              'Ready to upload (' + approxKb + ' KB, was ' + Math.round(file.size / 1024) + ' KB). ' +
+              'It uploads when you press Save.';
+
+            var preview = document.createElement('img');
+            preview.className = 'thumb';
+            preview.src = dataUrl;
+            preview.alt = '';
+            el('image-preview').appendChild(preview);
+          } catch (error) {
+            pendingImage = '';
+            el('image-state').textContent = '';
+            message(
+              'editor-msg',
+              'That photo could not be read: ' + error.message +
+                ' Try a different file, or re-save it as a JPEG.',
+              'error'
+            );
+            el('f-image').value = '';
+          }
+        });
+
+        el('editor-save').addEventListener('click', async function () {
+          message('editor-msg', '');
+          el('editor-save').disabled = true;
+
+          try {
+            var imagePath = '';
+            if (pendingImage) {
+              var uploaded = await api(IMAGE_URL, {
+                method: 'POST',
+                body: JSON.stringify({ dataUrl: pendingImage }),
+              });
+              imagePath = uploaded.url;
+            }
+
+            var name = el('f-name').value.trim();
+            var priceRaw = el('f-price').value.trim();
+            var price = priceRaw === '' ? null : Number(priceRaw);
+
+            if (!name) throw new Error('A product needs a name.');
+            if (!editing && (price === null || !isFinite(price)))
+              throw new Error('A new product needs a price.');
+
+            var fields = {
+              name: name,
+              category: el('f-category').value,
+              description: el('f-description').value.trim(),
+            };
+            if (price !== null && isFinite(price)) fields.price = price;
+            if (imagePath) fields.image = imagePath;
+
+            var ok;
+            if (editing) {
+              ok = await saveCatalog({ action: 'edit', slug: editing.slug, changes: fields });
+            } else {
+              ok = await saveCatalog({ action: 'add', product: fields });
+            }
+
+            if (ok) {
+              el('panel-editor').classList.add('hidden');
+              editing = null;
+              pendingImage = '';
+              el('image-state').textContent =
+                'Photos are shrunk in your browser before uploading, so they load fast and stay cheap.';
+            }
+          } catch (error) {
+            if (error.message !== 'unauthorized') {
+              message('editor-msg', error.message, 'error');
+            }
+          } finally {
+            el('editor-save').disabled = false;
+          }
+        });
+
+        /* ---------------------------------------------------------------
+           Orders
+           --------------------------------------------------------------- */
+
+        var ORDERS_URL = '/api/staff/orders';
+
+        function fmtMoney(cents, currency) {
+          // Mirrors src/utils/orderStats.js: a missing total must read as
+          // unknown, never as $0.00.
+          if (typeof cents !== 'number' || !isFinite(cents)) return '—';
+          try {
+            return new Intl.NumberFormat('en-US', {
+              style: 'currency',
+              currency: (currency || 'usd').toUpperCase(),
+            }).format(cents / 100);
+          } catch (e) {
+            return '$' + (cents / 100).toFixed(2);
+          }
+        }
+
+        function fmtWhen(iso) {
+          if (!iso) return '—';
+          var d = new Date(iso);
+          if (isNaN(d.getTime())) return '—';
+          return d.toLocaleString(undefined, {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+          });
+        }
+
+        function statTile(label, value, sub) {
+          return (
+            '<div class="stat"><div class="label">' +
+            label +
+            '</div><div class="value">' +
+            value +
+            '</div>' +
+            (sub ? '<div class="sub">' + sub + '</div>' : '') +
+            '</div>'
+          );
+        }
+
+        var FULFILMENT_LABELS = {
+          new: 'New',
+          packed: 'Packed',
+          shipped: 'Shipped',
+          collected: 'Picked up',
+          cancelled: 'Cancelled',
+        };
+        var OPEN_STATUSES = ['new', 'packed'];
+        var lastOrderData = null;
+
+        // A paid order that stock could not fully cover: the money came in for
+        // units that were not on the shelf. It has to be sorted out (found,
+        // or refunded in Stripe) before anyone packs it.
+        function oversoldDetail(lines) {
+          var box = document.createElement('div');
+          box.className = 'oversold-detail';
+          var lead = document.createElement('strong');
+          lead.textContent = 'Paid for more than was in stock. Check the shelf before packing:';
+          box.appendChild(lead);
+          var list = document.createElement('ul');
+          lines.forEach(function (line) {
+            var entry = document.createElement('li');
+            var label =
+              line.name ||
+              [line.slug, line.size, line.color].filter(Boolean).join(' · ') ||
+              line.key;
+            entry.textContent =
+              label + ': paid for ' + line.requested + ', only ' + line.available + ' available';
+            list.appendChild(entry);
+          });
+          box.appendChild(list);
+          return box;
+        }
+
+        function renderOrders(data) {
+          lastOrderData = data;
+          var stats = data.stats || {};
+          var rev = stats.revenueCents || {};
+          var counts = stats.orders || {};
+          var cur = stats.currency || 'usd';
+
+          el('order-stats').innerHTML =
+            statTile('Needs action', data.openCount || 0, 'new or packed') +
+            statTile('Revenue today', fmtMoney(rev.last24h, cur), counts.last24h + ' orders') +
+            statTile('Last 7 days', fmtMoney(rev.last7d, cur), counts.last7d + ' orders') +
+            statTile('Last 30 days', fmtMoney(rev.last30d, cur), counts.last30d + ' orders') +
+            statTile('All time', fmtMoney(rev.allTime, cur), counts.paid + ' paid orders') +
+            statTile('Average order', fmtMoney(stats.averageOrderCents, cur), '') +
+            (counts.unpaid ? statTile('Unpaid', counts.unpaid, 'started but not paid') : '');
+
+          var orders = data.orders || [];
+          var filter = el('order-filter').value;
+          var shown = orders.filter(function (o) {
+            var st = (o.fulfillment && o.fulfillment.status) || 'new';
+            if (filter === 'all') return true;
+            if (filter === 'open') return OPEN_STATUSES.indexOf(st) !== -1;
+            return st === filter;
+          });
+
+          el('order-count').textContent = data.total
+            ? shown.length + ' of ' + data.total
+            : '';
+
+          renderStuck(data.stuck || [], data.stuckTotal || 0);
+
+          var tbody = el('order-rows');
+          tbody.innerHTML = '';
+
+          if (!shown.length) {
+            var empty = document.createElement('tr');
+            var cell = document.createElement('td');
+            cell.colSpan = 5;
+            cell.className = 'state';
+            cell.textContent = data.degraded
+              ? 'Could not read orders right now. Try Reload.'
+              : orders.length
+                ? 'No orders match this filter.'
+                : 'No orders yet. They appear here the moment Stripe confirms a payment.';
+            empty.appendChild(cell);
+            tbody.appendChild(empty);
+            return;
+          }
+
+          shown.forEach(function (order) {
+            var f = order.fulfillment || { status: 'new' };
+            var oversold = Array.isArray(order.oversold) ? order.oversold : [];
+            var tr = document.createElement('tr');
+            if (oversold.length) tr.className = 'is-oversold';
+
+            var whenCell = document.createElement('td');
+            whenCell.className = 'variant';
+            whenCell.textContent = fmtWhen(order.recordedAt || order.submittedAt);
+            tr.appendChild(whenCell);
+
+            var whoCell = document.createElement('td');
+            var name = document.createElement('div');
+            name.textContent = order.customerName || order.customerEmail || 'Unknown customer';
+            if (oversold.length) {
+              var badge = document.createElement('span');
+              badge.className = 'pill oversold';
+              badge.textContent = 'Oversold';
+              name.appendChild(badge);
+            }
+            whoCell.appendChild(name);
+            if (order.customerEmail) {
+              var mail = document.createElement('div');
+              mail.className = 'order-items';
+              mail.textContent = order.customerEmail;
+              whoCell.appendChild(mail);
+            }
+            if (order.items && order.items.length) {
+              var items = document.createElement('div');
+              items.className = 'order-items';
+              items.textContent = order.items
+                .map(function (i) { return i.description + ' x' + i.quantity; })
+                .join(', ');
+              whoCell.appendChild(items);
+            }
+            if (order.shippingCity) {
+              var place = document.createElement('div');
+              place.className = 'order-items';
+              place.textContent = [order.shippingCity, order.shippingState].filter(Boolean).join(', ');
+              whoCell.appendChild(place);
+            }
+            if (oversold.length) whoCell.appendChild(oversoldDetail(oversold));
+            if (order.stockState === 'needs_review') {
+              var recount = document.createElement('div');
+              recount.className = 'oversold-detail';
+              recount.textContent =
+                'Stock was not deducted automatically for this order. Count these items by hand and correct the Stock tab.';
+              whoCell.appendChild(recount);
+            }
+            tr.appendChild(whoCell);
+
+            var totalCell = document.createElement('td');
+            totalCell.textContent = fmtMoney(order.amountTotal, order.currency);
+            tr.appendChild(totalCell);
+
+            var payCell = document.createElement('td');
+            var pill = document.createElement('span');
+            var paid = order.paymentStatus === 'paid';
+            pill.className = 'pill ' + (paid ? 'paid' : 'unpaid');
+            pill.textContent = order.paymentStatus || 'unknown';
+            payCell.appendChild(pill);
+            tr.appendChild(payCell);
+
+            // --- fulfilment control ---
+            var fCell = document.createElement('td');
+            var select = document.createElement('select');
+            select.className = 'select';
+            Object.keys(FULFILMENT_LABELS).forEach(function (key) {
+              var opt = document.createElement('option');
+              opt.value = key;
+              opt.textContent = FULFILMENT_LABELS[key];
+              if (key === f.status) opt.selected = true;
+              select.appendChild(opt);
+            });
+
+            var tracking = document.createElement('input');
+            tracking.type = 'text';
+            tracking.placeholder = 'Tracking #';
+            tracking.value = f.tracking || '';
+            tracking.style.marginTop = '0.35rem';
+            tracking.style.fontSize = '0.85rem';
+
+            function save(status) {
+              select.disabled = true;
+              // Marking an unpaid order as gone is nearly always a mistake, so
+              // it asks once rather than silently accepting.
+              if (!paid && (status === 'shipped' || status === 'collected')) {
+                if (!window.confirm('This order has not been paid. Mark it ' + FULFILMENT_LABELS[status] + ' anyway?')) {
+                  select.value = f.status;
+                  select.disabled = false;
+                  return;
+                }
+              }
+              api(ORDERS_URL, {
+                method: 'POST',
+                body: JSON.stringify({
+                  orderId: order.id,
+                  status: status,
+                  tracking: tracking.value.trim(),
+                }),
+              })
+                .then(function () { return loadOrders(); })
+                .catch(function (error) {
+                  if (error.message !== 'unauthorized') {
+                    message('order-msg', error.message, 'error');
+                  }
+                  select.disabled = false;
+                });
+            }
+
+            select.addEventListener('change', function () { save(select.value); });
+            tracking.addEventListener('change', function () { save(select.value); });
+
+            fCell.appendChild(select);
+            if (f.status === 'shipped' || tracking.value) fCell.appendChild(tracking);
+
+            if (f.updatedAt) {
+              var by = document.createElement('div');
+              by.className = 'order-items';
+              by.textContent = (f.staff ? f.staff + ' · ' : '') + fmtWhen(f.updatedAt);
+              fCell.appendChild(by);
+            }
+            tr.appendChild(fCell);
+
+            tbody.appendChild(tr);
+          });
+        }
+
+        el('order-filter').addEventListener('change', function () {
+          if (lastOrderData) renderOrders(lastOrderData);
+        });
+
+        // Paid checkouts the automatic retries gave up on, longest waiting
+        // first. They are retried once a day, but someone should look; one
+        // that can never finish (a test-mode checkout after going live, or one
+        // sorted out by hand) can be dismissed so it stops being retried.
+        var STUCK_SHOWN = 20;
+
+        function renderStuck(stuck, total) {
+          var box = el('order-stuck');
+          box.replaceChildren();
+          if (!stuck.length) return;
+          var panel = document.createElement('div');
+          panel.className = 'msg error';
+          var lead = document.createElement('strong');
+          lead.textContent = plural(total || stuck.length, 'paid checkout') +
+            ' could not be finished automatically. Check each in Stripe and the Netlify function log.';
+          panel.appendChild(lead);
+          var list = document.createElement('ul');
+          stuck.slice(0, STUCK_SHOWN).forEach(function (entry) {
+            var item = document.createElement('li');
+            item.textContent = entry.orderId + (entry.lastError ? ': ' + entry.lastError : '') + ' ';
+            var dismiss = document.createElement('button');
+            dismiss.type = 'button';
+            dismiss.className = 'secondary';
+            dismiss.textContent = 'Stop retrying';
+            dismiss.addEventListener('click', async function () {
+              if (!window.confirm('Stop retrying ' + entry.orderId + '? Do this only once it is sorted out in Stripe, or if it is a test checkout.')) return;
+              dismiss.disabled = true;
+              try {
+                await api(ORDERS_URL, {
+                  method: 'POST',
+                  body: JSON.stringify({ action: 'dismiss-stuck', orderId: entry.orderId }),
+                });
+                await loadOrders();
+              } catch (error) {
+                if (error.message !== 'unauthorized') message('order-msg', error.message, 'error');
+                dismiss.disabled = false;
+              }
+            });
+            item.appendChild(dismiss);
+            list.appendChild(item);
+          });
+          panel.appendChild(list);
+          if (total > STUCK_SHOWN) {
+            var more = document.createElement('p');
+            more.textContent = 'And ' + (total - STUCK_SHOWN) + ' more, shown as these are cleared.';
+            panel.appendChild(more);
+          }
+          box.appendChild(panel);
+        }
+
+        async function loadOrders() {
+          message('order-msg', '');
+          try {
+            var data = await api(ORDERS_URL, { method: 'GET' });
+            renderOrders(data);
+          } catch (error) {
+            if (error.message !== 'unauthorized') {
+              message('order-msg', error.message, 'error');
+            }
+          }
+        }
+
+        /* ---------------------------------------------------------------
+           Backups
+           --------------------------------------------------------------- */
+
+        var BACKUP_URL = '/api/staff/backup';
+
+        function renderBackups(data) {
+          var snaps = data.snapshots || [];
+          el('backup-summary').textContent = snaps.length
+            ? snaps.length + ' stored · newest ' + fmtWhen(snaps[0].createdAt)
+            : 'No snapshots stored yet. One is taken automatically every night.';
+
+          var tbody = el('backup-rows');
+          tbody.innerHTML = '';
+
+          if (!snaps.length) {
+            var empty = document.createElement('tr');
+            var cell = document.createElement('td');
+            cell.colSpan = 3;
+            cell.className = 'state';
+            cell.textContent =
+              'Nothing yet. Press "Take one now" if you want a snapshot before making big changes.';
+            empty.appendChild(cell);
+            tbody.appendChild(empty);
+            return;
+          }
+
+          snaps.forEach(function (snap) {
+            var tr = document.createElement('tr');
+
+            var when = document.createElement('td');
+            when.className = 'variant';
+            when.textContent = fmtWhen(snap.createdAt);
+            if (snap.reason) {
+              var why = document.createElement('div');
+              why.className = 'order-items';
+              why.textContent = snap.reason;
+              when.appendChild(why);
+            }
+            tr.appendChild(when);
+
+            var what = document.createElement('td');
+            what.className = 'state';
+            what.textContent =
+              snap.trackedVariants + ' stock counts · ' +
+              snap.editedProducts + ' edited · ' +
+              snap.addedProducts + ' added · ' +
+              snap.hiddenProducts + ' removed · ' +
+              snap.fulfilledOrders + ' orders · ' +
+              snap.images + ' photos';
+            tr.appendChild(what);
+
+            var actions = document.createElement('td');
+            actions.className = 'row-actions';
+
+            var dl = document.createElement('button');
+            dl.className = 'secondary';
+            dl.type = 'button';
+            dl.textContent = 'Download';
+            dl.addEventListener('click', function () { downloadBackup(snap.key); });
+            actions.appendChild(dl);
+
+            var restore = document.createElement('button');
+            restore.className = 'secondary';
+            restore.type = 'button';
+            restore.style.marginLeft = '0.4rem';
+            restore.textContent = 'Restore';
+            restore.addEventListener('click', function () { restoreBackup(snap); });
+            actions.appendChild(restore);
+
+            tr.appendChild(actions);
+            tbody.appendChild(tr);
+          });
+        }
+
+        async function loadBackups() {
+          message('backup-msg', '');
+          try {
+            renderBackups(await api(BACKUP_URL, { method: 'GET' }));
+          } catch (error) {
+            if (error.message !== 'unauthorized') message('backup-msg', error.message, 'error');
+          }
+        }
+
+        // The download needs the auth header, so it cannot be a plain link.
+        async function downloadBackup(key) {
+          message('backup-msg', 'Preparing the file…', 'ok');
+          try {
+            var url = BACKUP_URL + '?action=download' + (key ? '&key=' + encodeURIComponent(key) : '');
+            var response = await fetch(url, { headers: { Authorization: 'Bearer ' + token() } });
+
+            if (response.status === 401) {
+              setToken(''); show('login');
+              message('login-msg', 'Your session expired. Sign in again.', 'error');
+              return;
+            }
+            if (!response.ok) {
+              throw new Error(explainStatus(response.status, ''));
+            }
+
+            var blob = await response.blob();
+            var name = 'sattari-backup.json';
+            var disposition = response.headers.get('Content-Disposition') || '';
+            var match = /filename="([^"]+)"/.exec(disposition);
+            if (match) name = match[1];
+
+            var link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+
+            message('backup-msg', 'Saved ' + name + ' to this computer.', 'ok');
+          } catch (error) {
+            message('backup-msg', 'Could not download the backup: ' + error.message, 'error');
+          }
+        }
+
+        el('download-btn').addEventListener('click', function () { downloadBackup(null); });
+
+        el('snapshot-btn').addEventListener('click', async function () {
+          el('snapshot-btn').disabled = true;
+          message('backup-msg', '');
+          try {
+            await api(BACKUP_URL, { method: 'POST', body: JSON.stringify({ action: 'snapshot' }) });
+            await loadBackups();
+            message('backup-msg', 'Snapshot taken.', 'ok');
+          } catch (error) {
+            if (error.message !== 'unauthorized') message('backup-msg', error.message, 'error');
+          } finally {
+            el('snapshot-btn').disabled = false;
+          }
+        });
+
+        async function restoreBackup(snap) {
+          // Typed confirmation, not a click: this overwrites live stock,
+          // prices, and fulfilment for the whole shop.
+          var typed = window.prompt(
+            'This replaces ALL current stock, listings, and fulfilment with the backup from ' +
+              fmtWhen(snap.createdAt) +
+              '.\n\nA snapshot of the current state is saved first, so this can be undone.\n\n' +
+              'Type RESTORE to confirm:'
+          );
+          if (typed === null) return;
+
+          message('backup-msg', '');
+          try {
+            var result = await api(BACKUP_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'restore', key: snap.key, confirm: typed }),
+            });
+            await loadBackups();
+            renderRestoreReport(snap, result.reconciliation || {});
+          } catch (error) {
+            if (error.message !== 'unauthorized') message('backup-msg', error.message, 'error');
+          }
+        }
+
+        function plural(count, word) {
+          return count + ' ' + word + (count === 1 ? '' : 's');
+        }
+
+        function stockItemLabel(key) {
+          for (var i = 0; i < items.length; i += 1) {
+            if (items[i].key !== key) continue;
+            var option = [items[i].size, items[i].color].filter(Boolean).join(' · ');
+            return items[i].name + (option ? ' (' + option + ')' : '');
+          }
+          return key;
+        }
+
+        // A restore is not a plain copy of the backup: sales since the backup
+        // stay sold, open checkouts keep their units, and orders the backup
+        // does not cover keep their fulfilment. This says which of those
+        // happened, and what still needs a person to check.
+        function renderRestoreReport(snap, report) {
+          var box = el('backup-msg');
+          box.innerHTML = '';
+          var panel = document.createElement('div');
+          panel.className = 'msg restore-report';
+          panel.setAttribute('role', 'status');
+
+          var title = document.createElement('strong');
+          title.textContent =
+            'Restored the backup from ' +
+            fmtWhen(snap.createdAt) +
+            '. The state from just before this restore was saved as a new snapshot, so you can undo it.';
+          panel.appendChild(title);
+
+          function section(text, lines, warn) {
+            var p = document.createElement('p');
+            if (warn) p.className = 'warn';
+            p.textContent = text;
+            panel.appendChild(p);
+            if (!lines || !lines.length) return;
+            var list = document.createElement('ul');
+            lines.forEach(function (line) {
+              var entry = document.createElement('li');
+              entry.textContent = line;
+              list.appendChild(entry);
+            });
+            panel.appendChild(list);
+          }
+
+          var adjusted = report.adjusted || [];
+          var sales = report.salesSinceBackup || [];
+          if (adjusted.length) {
+            section(
+              'Stock: the backup’s counts, minus ' +
+                plural(sales.length, 'sale') +
+                ' made since it was taken, so sold units stay sold:',
+              adjusted.map(function (row) {
+                return (
+                  stockItemLabel(row.key) +
+                  ': ' +
+                  row.backup +
+                  ' in the backup, ' +
+                  row.soldSince +
+                  ' sold since, now ' +
+                  row.restored
+                );
+              })
+            );
+          } else {
+            section('Stock: the backup’s counts. Nothing it tracks has sold since.');
+          }
+
+          var held = report.held || [];
+          if (held.length) {
+            var anyShort = held.some(function (row) {
+              return row.short;
+            });
+            section(
+              anyShort
+                ? 'Customers in checkout right now still hold their units. Where they hold more than the restored count, those orders will be flagged oversold if paid:'
+                : 'Customers in checkout right now still hold their units:',
+              held.map(function (row) {
+                return (
+                  stockItemLabel(row.key) +
+                  ': ' +
+                  row.held +
+                  ' held of ' +
+                  row.restored +
+                  (row.short ? ' (more than restored)' : '')
+                );
+              }),
+              anyShort
+            );
+          }
+
+          var unmatched = report.unreconciledOrders || [];
+          if (unmatched.length) {
+            section(
+              'Check stock by hand: ' +
+                plural(unmatched.length, 'paid order') +
+                ' since the backup could not be matched to items, so ' +
+                (unmatched.length === 1 ? 'its sale was' : 'their sales were') +
+                ' not subtracted:',
+              unmatched.map(function (row) {
+                return row.orderId + ' (' + fmtWhen(row.recordedAt) + ')';
+              }),
+              true
+            );
+          }
+
+          var kept = report.fulfillmentKept || [];
+          if (kept.length) {
+            section(
+              'Fulfilment: from the backup, except ' +
+                plural(kept.length, 'order') +
+                ' it does not cover, which kept ' +
+                (kept.length === 1 ? 'its' : 'their') +
+                ' current status:',
+              kept.map(function (row) {
+                var status = FULFILMENT_LABELS[row.status] || row.status;
+                var why =
+                  row.reason === 'placed_after_backup'
+                    ? 'placed after the backup'
+                    : 'no status in the backup';
+                return row.orderId + ': ' + status + ' (' + why + ')';
+              })
+            );
+          } else {
+            section('Fulfilment: from the backup.');
+          }
+
+          box.appendChild(panel);
+          if (panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest' });
+        }
+
+        // Tell staff the moment the connection drops, rather than letting the
+        // next save fail mysteriously.
+        window.addEventListener('offline', function () {
+          banner('You are offline. Nothing can be saved until the internet is back.');
+        });
+        window.addEventListener('online', clearBanner);
+
+        // Resume an existing session if the tab was reloaded.
+        if (token()) {
+          loadStock().catch(function () {
+            show('login');
+          });
+        } else {
+          show('login');
+        }
+      })();
+    </script>
+  </body>
+</html>

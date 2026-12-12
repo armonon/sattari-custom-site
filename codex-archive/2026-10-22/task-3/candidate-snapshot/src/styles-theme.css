@@ -1,0 +1,544 @@
+/* =====================================================================
+   Day / Night theming
+   ---------------------------------------------------------------------
+   The base stylesheets ship the dark ("night") palette as the default.
+   `ThemeContext` sets data-theme="day" | "night" on <html>; when it is
+   "day" the overrides at the bottom of this file repaint the site with a
+   warm light palette. Because this file is imported last, its overrides
+   win the cascade.
+   ===================================================================== */
+
+/* ---- Cross-fade when the theme flips (color only; gradients snap) ---- */
+html {
+  transition: background-color 400ms ease;
+}
+
+body {
+  transition:
+    background-color 400ms ease,
+    color 400ms ease;
+}
+
+.nav-wrap,
+.footer,
+.instagram-row,
+.theme-toggle {
+  transition:
+    background 400ms ease,
+    color 400ms ease,
+    border-color 400ms ease,
+    box-shadow 400ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  .nav-wrap,
+  .footer,
+  .instagram-row,
+  .theme-toggle {
+    transition: none;
+  }
+}
+
+/* ---- Theme toggle control (works in both palettes) ---- */
+.nav-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Desktop: leave the header dock (brand left, links right) untouched and just
+   park the toggle in the far-right corner, after the links. `order` moves it
+   visually without changing DOM order, so the mobile grid layout is unaffected.
+   Narrow layouts stack/grid on their own, so scope this to the desktop row. */
+@media (min-width: 861px) {
+  .nav-inner .nav-links {
+    margin-left: auto;
+    order: 1;
+  }
+  .nav-inner .nav-actions-row {
+    order: 2;
+  }
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), var(--accent-soft));
+  color: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
+.theme-toggle:hover {
+  border-color: rgba(214, 179, 109, 0.4);
+  box-shadow:
+    0 0 0 1px rgba(214, 179, 109, 0.12),
+    0 14px 30px rgba(0, 0, 0, 0.2);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+}
+
+/* The toggle renders both icons; the attribute set before first paint picks
+   one, so the prerendered page shows the right icon before the app loads. */
+.theme-toggle-icon-day,
+[data-theme='day'] .theme-toggle-icon-night {
+  display: none;
+}
+
+[data-theme='day'] .theme-toggle-icon-day {
+  display: inline-flex;
+}
+
+/* ---- Page backdrop (BackgroundMedia) ----
+   Keyed on data-theme, not chosen in React, so prerendered pages paint the
+   visitor's palette immediately. */
+.background-media {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  transition: background 400ms ease;
+  background: radial-gradient(circle at top, rgba(21, 21, 25, 0.95), rgba(8, 8, 9, 0.98) 48%), #000;
+}
+
+[data-theme='day'] .background-media {
+  background:
+    radial-gradient(circle at top, rgba(255, 252, 245, 0.98), rgba(240, 233, 219, 0.98) 55%),
+    #f6f1e6;
+}
+
+.background-media-watermark {
+  position: absolute;
+  inset: 10% 10% auto;
+  height: 60vh;
+  background-image: url('/sattari site/sattari logo.avif');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: min(40vw, 480px);
+  opacity: 0.05;
+  filter: blur(2px);
+}
+
+/* Night only; in day the video is the backdrop. */
+[data-theme='day'] .background-media-watermark {
+  display: none;
+}
+
+.background-media-video {
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  display: block;
+  /* bg.mp4 is pre-cropped to remove its baked-in black bars, so only a small
+     overscan is needed to hide the blur's soft (transparent) edge. */
+  transform: scale(1.1);
+  transform-origin: center;
+  background: #000;
+  filter: blur(8px);
+  opacity: 0.42;
+}
+
+[data-theme='day'] .background-media-video {
+  background: #f6f1e6;
+  filter: blur(14px) saturate(1.05);
+  opacity: 0.9;
+}
+
+/* Frosted "gaussian glass" over the video so content stays readable. */
+.background-media-glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.45));
+}
+
+[data-theme='day'] .background-media-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(246, 241, 230, 0.62));
+}
+
+.theme-toggle-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.theme-toggle-icon svg circle {
+  fill: currentColor;
+}
+
+.theme-toggle-icon svg line {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.theme-toggle-icon svg path {
+  fill: currentColor;
+}
+
+.theme-toggle-badge {
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--muted);
+}
+
+/* Gentle cue that the icon tracks the sun/moon while on auto. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle-auto .theme-toggle-icon {
+    animation: theme-toggle-breathe 4s ease-in-out infinite;
+  }
+}
+
+@keyframes theme-toggle-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* =====================================================================
+   DAY palette
+   ===================================================================== */
+[data-theme='day'] .repair-callout-card,
+[data-theme='day'] .repair-process-panel {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme='day'] {
+  /* Core tokens (styles.css) */
+  --bg: #f7f8f9;
+  --panel: #ffffff;
+  --panel-2: #edf0f2;
+  --line: rgba(26, 32, 36, 0.14);
+  --line-strong: rgba(26, 32, 36, 0.26);
+  --text: #1a2024;
+  --muted: #56626b;
+  --accent: #82621f;
+  --accent-dark: #7c6224;
+  --accent-soft: rgba(154, 122, 46, 0.14);
+  --accent-glow: rgba(154, 122, 46, 0.28);
+  --panel-premium: linear-gradient(145deg, rgba(255, 253, 248, 0.96), rgba(240, 233, 219, 0.9));
+  --shadow: 0 16px 50px rgba(60, 50, 30, 0.16);
+  --shadow-sm: 0 4px 12px rgba(60, 50, 30, 0.1);
+  --shadow-lg: 0 32px 96px rgba(60, 50, 30, 0.2);
+
+  /* Refined ramp + elevation (styles-refresh.css) */
+  --grad-text: linear-gradient(180deg, #1a2024, #39434a);
+  --elev-1: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 8px 24px rgba(60, 50, 30, 0.1);
+  --elev-2: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 18px 48px rgba(60, 50, 30, 0.14);
+  --elev-3: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 30px 80px rgba(60, 50, 30, 0.18);
+  --ring-accent: 0 0 0 1px rgba(154, 122, 46, 0.4), 0 0 34px rgba(154, 122, 46, 0.14);
+  --hairline: 1px solid rgba(58, 48, 28, 0.12);
+  --hairline-strong: 1px solid rgba(58, 48, 28, 0.2);
+}
+
+/* ---- Hardcoded surfaces that don't read from tokens ---- */
+[data-theme='day'] body {
+  background: var(--bg);
+}
+
+[data-theme='day'] .nav-wrap {
+  background: linear-gradient(180deg, rgba(250, 246, 238, 0.9), rgba(250, 246, 238, 0.72));
+  box-shadow: 0 14px 36px rgba(60, 50, 30, 0.1);
+}
+
+[data-theme='day'] .instagram-row {
+  background: linear-gradient(90deg, rgba(250, 246, 238, 0.94) 60%, rgba(240, 233, 219, 0.9) 100%);
+}
+
+/* Glass fills built from translucent white read as invisible on a light page —
+   give the common ones a faint warm tint so their edges stay legible. */
+[data-theme='day'] .hero-status-pill,
+[data-theme='day'] .nav-cart-button {
+  background: linear-gradient(135deg, rgba(154, 122, 46, 0.06), rgba(154, 122, 46, 0.12));
+}
+
+[data-theme='day'] .mobile-menu-button {
+  background: linear-gradient(135deg, rgba(154, 122, 46, 0.08), rgba(154, 122, 46, 0.14));
+  box-shadow: 0 12px 24px rgba(60, 50, 30, 0.12);
+}
+
+/* The wordmark ships as a near-white logo built for the dark theme; render it
+   black so it stays legible on the light day header. */
+[data-theme='day'] .brand-logo {
+  filter: brightness(0);
+}
+
+/* ---- Service inquiry form fields ----
+   The base fields use a translucent-white fill + white border — nearly
+   invisible on the light day form and only faintly visible on the dark night
+   form. Give them a clearer border in both modes, and proper light fields with
+   a warm dark border + readable placeholder in day. Loaded last, so these win. */
+.service-form-glass input,
+.service-form-glass select,
+.service-form-glass textarea {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(214, 179, 109, 0.34);
+}
+
+[data-theme='day'] .service-form-glass input,
+[data-theme='day'] .service-form-glass select,
+[data-theme='day'] .service-form-glass textarea {
+  background: #ffffff;
+  border-color: rgba(58, 48, 28, 0.32);
+  color: var(--text);
+}
+
+[data-theme='day'] .service-form-glass input:focus,
+[data-theme='day'] .service-form-glass select:focus,
+[data-theme='day'] .service-form-glass textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(154, 122, 46, 0.16);
+}
+
+[data-theme='day'] .service-form-glass ::placeholder {
+  color: rgba(58, 48, 28, 0.5);
+}
+
+/* ---- Feature cards on Home & Local Services ----
+   These have hardcoded-dark (or translucent-white) backgrounds that ignore the
+   palette, so they stayed dark/invisible in day mode. Repaint them light. The
+   gold ::before/::after glows and token-based text carry over fine. */
+[data-theme='day'] .hero-mini-card {
+  background: linear-gradient(145deg, rgba(255, 253, 248, 0.96), rgba(240, 233, 219, 0.9));
+  border-color: rgba(154, 122, 46, 0.22);
+  box-shadow:
+    0 18px 44px rgba(60, 50, 30, 0.12),
+    0 0 40px rgba(154, 122, 46, 0.06);
+}
+
+/* Hero metric cards are translucent white — invisible on a light page. */
+[data-theme='day'] .hero-metric-card {
+  background: linear-gradient(145deg, rgba(255, 253, 248, 0.96), rgba(240, 233, 219, 0.88));
+  border-color: rgba(154, 122, 46, 0.2);
+  box-shadow: 0 14px 28px rgba(60, 50, 30, 0.1);
+}
+
+/* Image-tile variant: solid loading-state placeholder (covered by the photo
+   itself once it loads), matching the product-card convention. */
+[data-theme='day'] .hero-metric-card-image {
+  background: #efe7d6;
+}
+
+/* Shop Assistant option chips are translucent white — invisible on a light page. */
+[data-theme='day'] .shop-assistant-option {
+  background: rgba(154, 122, 46, 0.06);
+}
+
+[data-theme='day'] .shop-assistant-option:hover {
+  background: rgba(154, 122, 46, 0.12);
+}
+
+/* ---- Service inquiry form: lighter, cleaner restyle ---- */
+.service-form-glass {
+  padding: 1.9rem 1.85rem;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.14);
+  border-color: rgba(214, 179, 109, 0.14);
+}
+
+.service-form-glass h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-bottom: 0.4rem;
+}
+
+.service-form-glass .form-helper {
+  margin-bottom: 1.25rem;
+  font-size: 0.94rem;
+}
+
+.service-form-glass label {
+  margin-bottom: 0.95rem;
+}
+
+.service-form-glass span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.service-form-glass input,
+.service-form-glass select,
+.service-form-glass textarea {
+  padding: 0.72rem 0.9rem;
+  border-radius: 10px;
+}
+
+.service-form-glass button {
+  margin-top: 0.5rem;
+}
+
+[data-theme='day'] .service-form-glass {
+  box-shadow: 0 12px 34px rgba(60, 50, 30, 0.12);
+}
+
+/* ---- Cart: readable light surfaces in day mode ----
+   The cart drawer, sidebar, and cart page ship hardcoded-dark backgrounds while
+   their text uses tokens (dark in day) — so in day mode dark text sat on dark
+   panels and was unreadable. Repaint the surfaces light for contrast. */
+[data-theme='day'] .cart-drawer {
+  background: rgba(255, 253, 248, 0.99);
+  box-shadow: -18px 0 48px rgba(60, 50, 30, 0.18);
+}
+
+[data-theme='day'] .cart-sidebar-premium,
+[data-theme='day'] .order-summary-premium {
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.97), rgba(244, 238, 227, 0.95));
+}
+
+[data-theme='day'] .cart-item-premium,
+[data-theme='day'] .cart-line-item-premium,
+[data-theme='day'] .empty-cart-premium {
+  background: linear-gradient(135deg, rgba(154, 122, 46, 0.08), rgba(154, 122, 46, 0.03));
+  border-color: rgba(154, 122, 46, 0.18);
+}
+
+[data-theme='day'] .cart-item-premium:hover,
+[data-theme='day'] .cart-line-item-premium:hover {
+  background: linear-gradient(135deg, rgba(154, 122, 46, 0.14), rgba(154, 122, 46, 0.06));
+}
+
+[data-theme='day'] .cart-item-image-wrapper,
+[data-theme='day'] .cart-item-image-container {
+  background: rgba(154, 122, 46, 0.08);
+}
+
+[data-theme='day'] .quantity-adjuster,
+[data-theme='day'] .qty-adjuster,
+[data-theme='day'] .qty-input {
+  background: rgba(154, 122, 46, 0.08);
+  border-color: rgba(154, 122, 46, 0.2);
+}
+
+[data-theme='day'] .cart-checkout-error {
+  color: #a3282d;
+  background: rgba(210, 31, 42, 0.08);
+}
+
+[data-theme='day'] :is(.total-amount, .total-price, .summary-total) {
+  color: var(--text);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* ---- Local services action workspace ---- */
+.services-request .service-form-glass {
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.service-form-compact label {
+  margin-bottom: 0.72rem;
+}
+
+.service-form-compact span {
+  margin-bottom: 0.3rem;
+  font-size: 0.65rem;
+}
+
+.service-form-compact input,
+.service-form-compact select,
+.service-form-compact textarea {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 6px;
+}
+
+[data-theme='day'] .services-workspace {
+  border-color: #d2d2d7;
+  background: #f5f5f7;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='day'] .services-request {
+  background: #ffffff;
+}
+
+[data-theme='day'] .services-contact-action,
+[data-theme='day'] .services-picker-list {
+  border-color: #d2d2d7;
+  background: #ffffff;
+}
+
+[data-theme='day'] .services-contact-action:hover,
+[data-theme='day'] .services-picker-option:hover {
+  background: #f5f5f7;
+  border-color: #b9b9bf;
+}
+
+[data-theme='day'] .services-picker-option.is-selected {
+  background: rgba(0, 113, 227, 0.08);
+}
+
+[data-theme='day'] .services-contact-action {
+  border-color: #d2d2d7;
+  background: #ffffff;
+}
+
+[data-theme='day'] .services-picker-option {
+  border-bottom-color: #e5e5ea;
+}
+
+[data-theme='day'] .services-picker,
+[data-theme='day'] .services-selection {
+  border-color: #d2d2d7;
+}
+
+[data-theme='day'] .service-form-compact span {
+  color: #3a3a3c;
+}
+
+[data-theme='day'] .services-request .service-form-compact input,
+[data-theme='day'] .services-request .service-form-compact select,
+[data-theme='day'] .services-request .service-form-compact textarea {
+  border-color: transparent;
+  color: #1d1d1f;
+  background: #f5f5f7;
+}
+
+[data-theme='day'] .services-request .service-form-compact input:focus,
+[data-theme='day'] .services-request .service-form-compact select:focus,
+[data-theme='day'] .services-request .service-form-compact textarea:focus {
+  border-color: #0071e3;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.14);
+}
+
+[data-theme='day'] .services-map {
+  border-color: #d2d2d7;
+  background: #e8e8ed;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.1);
+}
