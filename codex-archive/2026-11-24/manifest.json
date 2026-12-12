@@ -1,0 +1,16 @@
+{
+  "source": "/Users/lillypad/Documents/Codex/2026-11-24/w/outputs",
+  "included": [
+    "Sattari-keyboard-browser-evidence.json",
+    "Sattari-keyboard-browser-notes.md",
+    "Sattari-run-evidence.json",
+    "Sattari-Home-key-fix.patch",
+    "Sattari-restored-checks.txt",
+    "Sattari-preview-readiness.md"
+  ],
+  "skipped": [
+    "Sattari-keyboard-Home-result.jpg",
+    "Sattari-native-control-Home.jpg"
+  ],
+  "flagged": []
+}

@@ -1,0 +1,14 @@
+diff --git a/src/components/stems/StemPlayer.jsx b/src/components/stems/StemPlayer.jsx
+index bc5cce7..562be6c 100644
+--- a/src/components/stems/StemPlayer.jsx
++++ b/src/components/stems/StemPlayer.jsx
+@@ -797,7 +797,8 @@ export default function StemPlayer({
+       } else if (event.key === '[') run(keys.current.setA);
+       else if (event.key === ']') run(keys.current.setB);
+       else if (event.key === '\\') run(keys.current.clearLoop);
+-      else if (event.key === '0' || event.key === 'Home') run(keys.current.restart);
++      else if (event.key === '0' || (event.key === 'Home' && !onControl))
++        run(keys.current.restart);
+       else if (event.key === 'c' || event.key === 'C') run(keys.current.toggleClick);
+       else if (/^[1-9]$/.test(event.key)) run(() => keys.current.go(Number(event.key) - 1));
+     };

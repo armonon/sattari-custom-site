@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-24T23:05:25.172Z",
+  "projectId": "dc0989af-f301-4d8f-b552-a5f60c8ddde3",
+  "attemptId": "f2d194b8-5e0c-45dc-b1e4-967a0a7a1639",
+  "status": "ready-for-review",
+  "owned": false,
+  "workingDirectory": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/worktrees/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639",
+  "resultFingerprint": "d0f29dd93c176859b4b53205b91c6f5cd07d024191fa99f34537f95543c0d271",
+  "needsRevalidation": false,
+  "reconciliationRequired": false,
+  "changedFiles": [
+    " M src/components/stems/StemPlayer.jsx"
+  ],
+  "checks": [
+    {
+      "name": "Native Home and preserved shortcut regression",
+      "command": [
+        "/opt/homebrew/Cellar/node@22/22.22.2_2/bin/node",
+        "--test",
+        "tests/operator/StemPlayer.keyboard.test.mjs"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "sourceFingerprint": "d0f29dd93c176859b4b53205b91c6f5cd07d024191fa99f34537f95543c0d271",
+      "resultFingerprint": "d0f29dd93c176859b4b53205b91c6f5cd07d024191fa99f34537f95543c0d271",
+      "boundary": {
+        "kind": "macos-seatbelt",
+        "readRoots": [
+          "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/worktrees/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639"
+        ],
+        "writableRoots": [],
+        "temporary": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/attempts/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639/temporary",
+        "network": false,
+        "sourceWritable": false,
+        "environment": "minimal-with-private-temporary"
+      },
+      "code": 0,
+      "signal": null,
+      "startedAt": "2026-11-24T23:04:42.746Z",
+      "finishedAt": "2026-11-24T23:04:42.926Z",
+      "timedOut": false,
+      "processConfirmedStopped": true,
+      "logPaths": {
+        "stdout": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/attempts/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639/check-1.stdout.log",
+        "stderr": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/attempts/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639/check-1.stderr.log"
+      },
+      "truncated": {
+        "stdout": false,
+        "stderr": false
+      }
+    },
+    {
+      "name": "Whitespace and patch validity",
+      "command": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "sourceFingerprint": "d0f29dd93c176859b4b53205b91c6f5cd07d024191fa99f34537f95543c0d271",
+      "resultFingerprint": "d0f29dd93c176859b4b53205b91c6f5cd07d024191fa99f34537f95543c0d271",
+      "boundary": {
+        "kind": "macos-seatbelt",
+        "readRoots": [
+          "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/worktrees/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639"
+        ],
+        "writableRoots": [],
+        "temporary": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/attempts/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639/temporary",
+        "network": false,
+        "sourceWritable": false,
+        "environment": "minimal-with-private-temporary"
+      },
+      "code": 0,
+      "signal": null,
+      "startedAt": "2026-11-24T23:04:44.225Z",
+      "finishedAt": "2026-11-24T23:04:44.847Z",
+      "timedOut": false,
+      "processConfirmedStopped": true,
+      "logPaths": {
+        "stdout": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/attempts/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639/check-2.stdout.log",
+        "stderr": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/attempts/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639/check-2.stderr.log"
+      },
+      "truncated": {
+        "stdout": false,
+        "stderr": false
+      }
+    }
+  ],
+  "testSha256": "39988f289dda945b9328cf826f158f34776903419c09ff67433ca17c1bfdd0f8",
+  "callerAcknowledgment": "Initial MCP response failed after successful admission due to audit-event grant bug; attempt found by exact stable commandId. No duplicate created."
+}

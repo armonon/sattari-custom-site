@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: Home on a focused native range preserves its default behavior and does not restart
+ok 1 - Home on a focused native range preserves its default behavior and does not restart
+  ---
+  duration_ms: 1.581042
+  type: 'test'
+  ...
+# Subtest: Home on a descendant of a native control does not restart the player
+ok 2 - Home on a descendant of a native control does not restart the player
+  ---
+  duration_ms: 0.258167
+  type: 'test'
+  ...
+# Subtest: Home on the page background retains the documented restart shortcut
+ok 3 - Home on the page background retains the documented restart shortcut
+  ---
+  duration_ms: 0.262625
+  type: 'test'
+  ...
+# Subtest: 0 on the page background retains the documented restart shortcut
+ok 4 - 0 on the page background retains the documented restart shortcut
+  ---
+  duration_ms: 0.251625
+  type: 'test'
+  ...
+# Subtest: Home remains available while editing a saved-loop name
+ok 5 - Home remains available while editing a saved-loop name
+  ---
+  duration_ms: 0.242583
+  type: 'test'
+  ...
+# Subtest: arrow keys and Space retain native control behavior
+ok 6 - arrow keys and Space retain native control behavior
+  ---
+  duration_ms: 0.561417
+  type: 'test'
+  ...
+# Subtest: page-level Space and arrow shortcuts still work
+ok 7 - page-level Space and arrow shortcuts still work
+  ---
+  duration_ms: 0.633125
+  type: 'test'
+  ...
+# Subtest: modified Home does not hijack system or browser shortcuts
+ok 8 - modified Home does not hijack system or browser shortcuts
+  ---
+  duration_ms: 0.524917
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76.854959

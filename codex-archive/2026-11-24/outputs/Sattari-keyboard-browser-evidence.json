@@ -1,0 +1,169 @@
+{
+  "at": "2026-11-24T23:10:15.394Z",
+  "projectId": "dc0989af-f301-4d8f-b552-a5f60c8ddde3",
+  "attemptId": "f2d194b8-5e0c-45dc-b1e4-967a0a7a1639",
+  "qualification": "Actual patched StemPlayer keyboard behavior only",
+  "browser": "Chrome on this MacBook",
+  "preview": {
+    "id": "91f1a0ef-d852-4abd-9d36-591e419153ae",
+    "origin": "http://localhost:49260",
+    "relativeRoot": "dist/operator-review",
+    "scope": "local",
+    "bootstrapSecretOmitted": true
+  },
+  "build": {
+    "sourceFingerprintBefore": "d0f29dd93c176859b4b53205b91c6f5cd07d024191fa99f34537f95543c0d271",
+    "sourceFingerprintAfter": "d0f29dd93c176859b4b53205b91c6f5cd07d024191fa99f34537f95543c0d271",
+    "sourceUnchanged": true,
+    "at": "2026-11-24T23:06:13.988Z",
+    "source": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/worktrees/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639",
+    "component": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/worktrees/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639/src/components/stems/StemPlayer.jsx",
+    "componentHash": "182ad433e9726ed0f26cc7b4e6a364b7a9260d5ed1ea20d387194aced31fa9e6",
+    "label": "Operator result f2d194b8",
+    "command": [
+      "/opt/homebrew/Cellar/node@22/22.22.2_2/bin/node",
+      "/Users/lillypad/Documents/Codex/2026-11-24/w/work/sattari-source-audit/node_modules/vite/bin/vite.js",
+      "build",
+      "/Users/lillypad/Documents/Codex/2026-11-24/w/work/sattari-player-qualification",
+      "--config",
+      "/Users/lillypad/Documents/Codex/2026-11-24/w/work/sattari-player-qualification/vite.config.mjs",
+      "--configLoader",
+      "native",
+      "--clearScreen",
+      "false"
+    ],
+    "exitCode": 0,
+    "output": "/Users/lillypad/Library/Application Support/Universal Operator/readiness/projects/worktrees/f2d194b8-5e0c-45dc-b1e4-967a0a7a1639/dist/operator-review",
+    "totalBytes": 6562828,
+    "files": [
+      {
+        "path": "assets/index-BOCK8J57.js",
+        "bytes": 195498,
+        "sha256": "4931d7f19d742a2ec3e0b210629f07735d48a28e165960ab455283635fd805ea"
+      },
+      {
+        "path": "assets/index-Dh8V9sS4.css",
+        "bytes": 14530,
+        "sha256": "9efa0f64257c0b85efb07c5453c398d74c9ce9fbcfee3c2194ef959812365083"
+      },
+      {
+        "path": "assets/index-DzdXWaC2.js",
+        "bytes": 702770,
+        "sha256": "4b9301760fb5c36777310aec977c57ccfba5197b3d200aac81e6d354d4b2186a"
+      },
+      {
+        "path": "assets/sattari-demo-bass-DPJpBFao.wav",
+        "bytes": 2822444,
+        "sha256": "9b84a88e5e33ea80d29ccef88dc2f696b9699c337f91ae7d3686c6586e36be43"
+      },
+      {
+        "path": "assets/sattari-demo-drums-BtNQLJVF.wav",
+        "bytes": 2822444,
+        "sha256": "6f7eb46500b0e41996315cb9714707747e5232a491c6e541b1f276ef5a532f6a"
+      },
+      {
+        "path": "assets/stemBeatGrid.worker-CPIx7AIM.js",
+        "bytes": 2656,
+        "sha256": "989510d56479b53b3a87230cf500ea0876b9db575178f9dc8abdd47059793b3f"
+      },
+      {
+        "path": "assets/timeStretch.worker-DUyapjdB.js",
+        "bytes": 1714,
+        "sha256": "07cd28d517f1e412a902176a9fe2deb758fb22f31f54bd9dde3858feb35be758"
+      },
+      {
+        "path": "index.html",
+        "bytes": 772,
+        "sha256": "0d5430828ec5b341d51da28936f9fcc2d87a8acbcab932456b79b6833c1c7d26"
+      }
+    ],
+    "limits": [
+      "Actual component with local WAV fixtures; no inference/model/backend/full product qualification.",
+      "No product source changed; task-only harness and compiled output.",
+      "Sandbox denies network and source/dependency writes."
+    ]
+  },
+  "postBrowserSource": {
+    "at": "2026-11-24T23:10:15.394Z",
+    "fingerprint": "d0f29dd93c176859b4b53205b91c6f5cd07d024191fa99f34537f95543c0d271",
+    "testHash": "39988f289dda945b9328cf826f158f34776903419c09ff67433ca17c1bfdd0f8",
+    "fingerprintMatches": true,
+    "testMatches": true
+  },
+  "cases": [
+    {
+      "case": "Home on native level slider",
+      "before": [
+        {
+          "label": "Playback position",
+          "max": "8",
+          "min": "0",
+          "value": "8"
+        },
+        {
+          "label": "Drums level",
+          "max": "2",
+          "min": "0",
+          "value": "1"
+        },
+        {
+          "label": "Bass level",
+          "max": "2",
+          "min": "0",
+          "value": "1"
+        }
+      ],
+      "after": {
+        "drums": "0",
+        "focus": "Drums level",
+        "position": "8"
+      },
+      "passed": true
+    },
+    {
+      "case": "Home on native Play button",
+      "after": {
+        "drums": "0",
+        "focusLabel": "Play",
+        "focusTag": "BUTTON",
+        "position": "8"
+      },
+      "passed": true
+    },
+    {
+      "case": "Home on page body",
+      "before": {
+        "focusTag": "BODY",
+        "position": "8",
+        "drums": "0"
+      },
+      "after": {
+        "drums": "0",
+        "focusTag": "BODY",
+        "position": "0"
+      },
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "Sattari-native-control-Home.jpg",
+      "bytes": 170500,
+      "sha256": "96a26f7a49b4b80bbe0740bcc194e4718c705e1672e44283924248fdc7b50ac8",
+      "description": "Full component: native slider at minimum, playback unchanged at eight seconds, Play button focused."
+    },
+    {
+      "name": "Sattari-keyboard-Home-result.jpg",
+      "bytes": 45194,
+      "sha256": "d740fd9f1f564fb37a15ef8574bf880becbc2f8dd7661b7ecf5354d7e7bb764c",
+      "description": "Footer view after page-body Home; numeric result is recorded in DOM evidence."
+    }
+  ],
+  "limits": [
+    "No separation model, external network, production service, or full-song separation tested.",
+    "Beat-grid and time-stretch workers remain blocked by the managed preview policy and were not accepted by this test.",
+    "Full application build exceeds managed preview size limits; the full separator needs separately qualified model/worker behavior.",
+    "Phone and remote preview routing were not tested.",
+    "No review decision, source edit, accepted-context update, merge, push, deployment, or production mutation performed."
+  ]
+}
