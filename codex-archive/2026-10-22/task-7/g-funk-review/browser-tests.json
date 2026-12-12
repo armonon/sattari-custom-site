@@ -1,0 +1,105 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "width": 320,
+      "status": 200,
+      "h1": 1,
+      "main": 1,
+      "overflow": false,
+      "broken": 0,
+      "robots": "noindex,nofollow",
+      "downloadLinks": 0,
+      "navNames": [
+        "Sound",
+        "Details",
+        "Prototype status ↗"
+      ],
+      "audioLabel": "Play the original G Funk offline synthetic MIDI demo",
+      "noAutoplay": true
+    },
+    {
+      "width": 390,
+      "status": 200,
+      "h1": 1,
+      "main": 1,
+      "overflow": false,
+      "broken": 0,
+      "robots": "noindex,nofollow",
+      "downloadLinks": 0,
+      "navNames": [
+        "Sound",
+        "Details",
+        "Prototype status ↗"
+      ],
+      "audioLabel": "Play the original G Funk offline synthetic MIDI demo",
+      "noAutoplay": true
+    },
+    {
+      "width": 768,
+      "status": 200,
+      "h1": 1,
+      "main": 1,
+      "overflow": false,
+      "broken": 0,
+      "robots": "noindex,nofollow",
+      "downloadLinks": 0,
+      "navNames": [
+        "Sound",
+        "Details",
+        "Prototype status ↗"
+      ],
+      "audioLabel": "Play the original G Funk offline synthetic MIDI demo",
+      "noAutoplay": true
+    },
+    {
+      "width": 1440,
+      "status": 200,
+      "h1": 1,
+      "main": 1,
+      "overflow": false,
+      "broken": 0,
+      "robots": "noindex,nofollow",
+      "downloadLinks": 0,
+      "navNames": [
+        "Sound",
+        "Details",
+        "Prototype status ↗"
+      ],
+      "audioLabel": "Play the original G Funk offline synthetic MIDI demo",
+      "noAutoplay": true
+    },
+    {
+      "width": 1920,
+      "status": 200,
+      "h1": 1,
+      "main": 1,
+      "overflow": false,
+      "broken": 0,
+      "robots": "noindex,nofollow",
+      "downloadLinks": 0,
+      "navNames": [
+        "Sound",
+        "Details",
+        "Prototype status ↗"
+      ],
+      "audioLabel": "Play the original G Funk offline synthetic MIDI demo",
+      "noAutoplay": true
+    }
+  ],
+  "keyboard": {
+    "first": "Skip to content",
+    "skipped": true,
+    "availability_expanded": true,
+    "anchored": true
+  },
+  "reduced_motion": {
+    "scroll": "auto",
+    "noOverflow": true
+  },
+  "errors": [],
+  "limitations": [
+    "Semantic/keyboard smoke test, not full assistive-technology certification.",
+    "No new DSP or release qualification performed by the website task."
+  ]
+}

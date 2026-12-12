@@ -1,0 +1,9 @@
+{
+  "site_id": "ad067e1b-33c7-480c-ba77-420eaa4698f7",
+  "site_name": "armonnasiri",
+  "deploy_id": "6adb0b96b0bf5a9f6200de6f",
+  "deploy_url": "https://g-funk-design-review--armonnasiri.netlify.app",
+  "logs": "https://app.netlify.com/projects/armonnasiri/deploys/6adb0b96b0bf5a9f6200de6f",
+  "function_logs": "https://app.netlify.com/projects/armonnasiri/logs/functions?scope=deploy:6adb0b96b0bf5a9f6200de6f",
+  "edge_function_logs": "https://app.netlify.com/projects/armonnasiri/logs/edge-functions?scope=deployid:6adb0b96b0bf5a9f6200de6f"
+}

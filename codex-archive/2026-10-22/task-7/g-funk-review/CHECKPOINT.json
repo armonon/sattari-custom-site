@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-23T07:27:17.017055+00:00",
+  "status": "Verified single-page preview; awaiting user design feedback",
+  "preview_url": "https://g-funk-design-review--armonnasiri.netlify.app/software/g-funk/",
+  "preview_deploy": "6adb0b96b0bf5a9f6200de6f",
+  "production_deploy": "6adb078316bbc703b061952f",
+  "production_changed": false,
+  "mass_implementation": false,
+  "theme_map": "../product-theme-map.md",
+  "products_planned": 53,
+  "tests": "browser-tests.json and hosted-verification.json",
+  "authorship": "Portfolio supervisor authored page copy/layout/CSS. Native original game art/layout authored by native supervisor, with one25.828s local Aider palette request. Optional page motion helper blocked by disk-space readiness before any model request; supervisor implemented rule. No bypass or retry.",
+  "new_local_page_model_requests": 0,
+  "new_local_page_model_blocker": "Task-scoped readiness: Non-timeout health safeguard disk-space. Optional helper only; static preview complete.",
+  "preserved_failures": "18 OpenClaw incidents;7 historical Aider timeouts including GhostDrop; earlier strict output/placement rejections remain.",
+  "release_truth": "Internal prototype; no binary download or operational remote updater; licensing/packaging/signing/DAW/clean-install gates remain.",
+  "asset_evidence": "asset-provenance.json",
+  "scope": "Only G Funk differs in isolated preview copy. No live source, domain, billing, credentials, plugins/binaries or other page redesign."
+}

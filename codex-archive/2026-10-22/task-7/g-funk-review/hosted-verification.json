@@ -1,0 +1,347 @@
+{
+  "at": "2026-10-23T07:25:19.539367+00:00",
+  "origin": "https://g-funk-design-review--armonnasiri.netlify.app",
+  "passed": true,
+  "routes": 54,
+  "assets": 13,
+  "checks": [
+    {
+      "path": "/software/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/luma/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/form/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/scenepilot/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/glyph/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/ghost/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/librarian/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/bounce/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/reclaim/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/weblab/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/animate/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/moodboard/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/portfolio-studio/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sattari-audio/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sattari-mix/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sattari-create/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sattari-vocal/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sattari-stack/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/auto-pitch/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/autokey/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/stemdeck/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/harmony/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/maqam/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/voxkey/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sattari-arp/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sub-conjurer/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/entropy/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/mk-ultra/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/poly/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/precision-bass/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/binaural/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/life/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/g-funk/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/ghostdrop/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sweet/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/cymatic-generator/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/modular/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/morph/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/voxsynth/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/scaler/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/compositor/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/split/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/key-bpm/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/vox-web/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/canvas/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/pocket/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/press/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/clean-web/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/lyric/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/learn/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/converter/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/locker/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/now-messenger/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/breakthyrule/",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/directory.js",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/software.css",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/sitemap.xml",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/screenshots/librarian.png",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/screenshots/bounce.png",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/screenshots/g-funk-native-render.png",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/screenshots/poly.jpg",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/g-funk/editorial.css",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/breakthyrule/feature.css",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/audio/g-funk-original-midi-demo.wav",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/breakthyrule/assets/god-loves-you-tee.png",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/g-funk/assets/g-funk-original-demo.wav",
+      "status": 200,
+      "sha256_equal": true
+    },
+    {
+      "path": "/software/g-funk/assets/g-funk-game-native-ui.png",
+      "status": 200,
+      "sha256_equal": true
+    }
+  ],
+  "home_status": 200,
+  "function_GET": 405,
+  "no_binary_added": "Only G Funk HTML,editorialCSS,new actual PNG and copied originalWAV differ in this independent preview."
+}

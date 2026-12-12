@@ -1,0 +1,18 @@
+{
+  "native_render": {
+    "source": "/Users/lillypad/Documents/Codex/2026-10-22/task-6/visual-game/evidence/render/G-Funk-game-native-ui-150.png",
+    "sha256": "86730c55de27f27d185ef140b71c8790f20f3966d27786774f0ed58a1688e15c",
+    "width": 1680,
+    "height": 1170,
+    "caption": "Actual native component render, internal prototype; not desktop/DAW screenshot",
+    "rights_review": "Owner-scoped original code-drawn native artwork; no franchise assets per handoff and visual inspection"
+  },
+  "audio": {
+    "source": "portfolio/public/software/audio/g-funk-original-midi-demo.wav",
+    "sha256": "4a6baf5bf5a679a9021c49cdf188f58c48648256475a6bc1ee9c2b56896a9dab",
+    "description": "Original offline synthetic MIDI demo, PCM identical in visual candidate per native qualification"
+  },
+  "waveform": "SVG peak envelope calculated from actual 24bit demo PCM,80windows; decorative only",
+  "native_evidence": "/Users/lillypad/Documents/Codex/2026-10-22/task-6/visual-game/evidence/result.json",
+  "supervisor_authorship": "All page copy/layout/integration; native owner authored original game UI and used one25.828s local palette proposal"
+}

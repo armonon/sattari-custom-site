@@ -1,0 +1,22 @@
+[
+  {
+    "width": 390,
+    "url": "https://g-funk-design-review--armonnasiri.netlify.app/software/g-funk/",
+    "status": 200,
+    "audio": {
+      "duration": 4.693333,
+      "readyState": 4,
+      "error": null
+    }
+  },
+  {
+    "width": 1440,
+    "url": "https://g-funk-design-review--armonnasiri.netlify.app/software/g-funk/",
+    "status": 200,
+    "audio": {
+      "duration": 4.693333,
+      "readyState": 4,
+      "error": null
+    }
+  }
+]

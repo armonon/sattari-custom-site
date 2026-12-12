@@ -1,0 +1,24 @@
+{
+  "source": "/Users/lillypad/Documents/Codex/2026-10-22/task-7/g-funk-review",
+  "included_count": 13,
+  "included_bytes": 34147,
+  "included_paths": [
+    "hosting-site-after.json",
+    "CHECKPOINT.json",
+    "browser-tests.json",
+    "hosted-captures.json",
+    "asset-provenance.json",
+    "preservation.json",
+    "hosting-site-before.json",
+    "hosted-verification.json",
+    "README.md",
+    "preview-deployment.json",
+    "hosting-account.json",
+    "source/index.html",
+    "source/editorial.css"
+  ],
+  "skipped_count": {
+    "binary or large": 8
+  },
+  "flagged_paths": []
+}
