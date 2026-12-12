@@ -1,7 +1,7 @@
 {
   "source": "/Users/lillypad/Documents/Codex/2026-10-22/task-3/candidate-snapshot",
-  "included_count": 788,
-  "included_bytes": 5382774,
+  "included_count": 791,
+  "included_bytes": 5397173,
   "included_paths": [
     "tsconfig.node.json",
     "index.html",
@@ -790,14 +790,13 @@
     "src/loop/strumAssessment.js",
     "src/loop/pcmCapture.js",
     "src/loop/practicePlan.test.js",
-    "src/loop/learnBackup.js"
+    "src/loop/learnBackup.js",
+    "server/orderNotifications.js",
+    "netlify/functions/instagram-feed.js",
+    "netlify/functions/service-inquiry.js"
   ],
   "skipped_count": {
     "binary or large": 556
   },
-  "flagged_paths": [
-    "server/orderNotifications.js",
-    "netlify/functions/instagram-feed.js",
-    "netlify/functions/service-inquiry.js"
-  ]
+  "flagged_paths": []
 }
