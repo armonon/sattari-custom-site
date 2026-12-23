@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import OptimizedProductImage from '../components/OptimizedProductImage';
 import HomeHeroBackground from '../components/HomeHeroBackground';
+import HomeInstruments from '../components/HomeInstruments';
 import HomeLocalGallery from '../components/HomeLocalGallery';
 import { BUSINESS, PAGE_SEO } from '../data/siteSeo';
 import { guitarStringPricing } from '../data/guitarStringPricing';
@@ -230,8 +231,16 @@ export default function HomePage() {
               </span>
               <ArrowDown size={19} />
             </a>
-            <a href="#home-hub">
+            <a href="#home-play">
               <span className="home-path-number">03</span>
+              <span>
+                <strong>Play something</strong>
+                <small>Live instruments</small>
+              </span>
+              <ArrowDown size={19} />
+            </a>
+            <a href="#home-hub">
+              <span className="home-path-number">04</span>
               <span>
                 <strong>Follow your curiosity</strong>
                 <small>Sattari Hub</small>
@@ -369,6 +378,8 @@ export default function HomePage() {
           </div>
         </section>
 
+        <HomeInstruments />
+
         <section
           id="home-hub"
           className="home-digital home-section"
@@ -378,7 +389,7 @@ export default function HomePage() {
             <div className="home-section-heading">
               <div>
                 <p className="home-eyebrow">
-                  <AudioLines size={16} /> 03 / A space for your next idea
+                  <AudioLines size={16} /> 04 / A space for your next idea
                 </p>
                 <h2 id="home-hub-title">
                   Sattari Hub<span>.</span>
