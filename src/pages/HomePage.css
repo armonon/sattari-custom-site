@@ -218,7 +218,7 @@
 }
 .home-paths > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .home-paths a {
   display: flex;
@@ -594,6 +594,9 @@
   .home-paths strong {
     font-size: 12px;
   }
+  .home-paths small {
+    line-height: 1.4;
+  }
   .home-local-grid {
     gap: 30px;
   }
@@ -708,6 +711,19 @@
   .home-paths svg {
     width: 14px;
     height: 14px;
+  }
+  .home-paths > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-paths a:nth-child(2) {
+    padding-right: 0;
+  }
+  .home-paths a:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .home-paths a:nth-child(n + 3) {
+    border-top: 1px solid var(--home-line);
   }
   .home-section {
     padding: 42px 0;
