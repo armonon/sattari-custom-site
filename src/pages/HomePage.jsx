@@ -16,7 +16,9 @@ import {
   Wrench,
 } from 'lucide-react';
 import OptimizedProductImage from '../components/OptimizedProductImage';
+import HomeDownloads from '../components/HomeDownloads';
 import HomeHeroBackground from '../components/HomeHeroBackground';
+import HomeInstruments from '../components/HomeInstruments';
 import HomeLocalGallery from '../components/HomeLocalGallery';
 import { BUSINESS, PAGE_SEO } from '../data/siteSeo';
 import { guitarStringPricing } from '../data/guitarStringPricing';
@@ -238,6 +240,14 @@ export default function HomePage() {
               </span>
               <ArrowDown size={19} />
             </a>
+            <a href="#home-play">
+              <span className="home-path-number">04</span>
+              <span>
+                <strong>Play something</strong>
+                <small>Live instruments</small>
+              </span>
+              <ArrowDown size={19} />
+            </a>
           </div>
         </nav>
 
@@ -439,6 +449,10 @@ export default function HomePage() {
             </p>
           </div>
         </section>
+
+        <HomeInstruments />
+
+        <HomeDownloads />
 
         <section className="home-signoff">
           <div className="home-width">
