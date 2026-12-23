@@ -94,3 +94,13 @@ it('links the current Key & BPM tool to its matching reference page', () => {
   expect(document.querySelector('a[href="/tools/key-bpm"]')).toBeInTheDocument();
   expect(document.querySelector('a[href="/tools/studio/keybpm"]')).not.toBeInTheDocument();
 });
+
+it('offers the instruments and free plugins after the Hub', () => {
+  const { container } = renderHome();
+  const order = [...container.querySelectorAll('section[id]')].map(({ id }) => id);
+  expect(order.slice(-3)).toEqual(['home-hub', 'home-play', 'home-downloads']);
+  for (const name of ['G Funk', 'Sound Bowl', 'Sub Conjurer', 'Auto Pitch + POLY'])
+    expect(
+      screen.getByRole('link', { name: `Download ${name} for Mac` }).getAttribute('href')
+    ).toMatch(/^https:\/\/(thecreatingco\.com|github\.com\/armonon)\/.+\.dmg$/);
+});

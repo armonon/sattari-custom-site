@@ -16,6 +16,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import OptimizedProductImage from '../components/OptimizedProductImage';
+import HomeDownloads from '../components/HomeDownloads';
 import HomeHeroBackground from '../components/HomeHeroBackground';
 import HomeInstruments from '../components/HomeInstruments';
 import HomeLocalGallery from '../components/HomeLocalGallery';
@@ -231,19 +232,19 @@ export default function HomePage() {
               </span>
               <ArrowDown size={19} />
             </a>
-            <a href="#home-play">
-              <span className="home-path-number">03</span>
-              <span>
-                <strong>Play something</strong>
-                <small>Live instruments</small>
-              </span>
-              <ArrowDown size={19} />
-            </a>
             <a href="#home-hub">
-              <span className="home-path-number">04</span>
+              <span className="home-path-number">03</span>
               <span>
                 <strong>Follow your curiosity</strong>
                 <small>Sattari Hub</small>
+              </span>
+              <ArrowDown size={19} />
+            </a>
+            <a href="#home-play">
+              <span className="home-path-number">04</span>
+              <span>
+                <strong>Play something</strong>
+                <small>Live instruments</small>
               </span>
               <ArrowDown size={19} />
             </a>
@@ -378,8 +379,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        <HomeInstruments />
-
         <section
           id="home-hub"
           className="home-digital home-section"
@@ -389,7 +388,7 @@ export default function HomePage() {
             <div className="home-section-heading">
               <div>
                 <p className="home-eyebrow">
-                  <AudioLines size={16} /> 04 / A space for your next idea
+                  <AudioLines size={16} /> 03 / A space for your next idea
                 </p>
                 <h2 id="home-hub-title">
                   Sattari Hub<span>.</span>
@@ -450,6 +449,10 @@ export default function HomePage() {
             </p>
           </div>
         </section>
+
+        <HomeInstruments />
+
+        <HomeDownloads />
 
         <section className="home-signoff">
           <div className="home-width">
