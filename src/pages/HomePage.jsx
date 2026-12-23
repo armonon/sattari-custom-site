@@ -21,6 +21,7 @@ import HomeInstruments from '../components/HomeInstruments';
 import HomeLocalGallery from '../components/HomeLocalGallery';
 import { BUSINESS, PAGE_SEO } from '../data/siteSeo';
 import { guitarStringPricing } from '../data/guitarStringPricing';
+import { lessonPricing } from '../data/servicePricing';
 import { bookingPrice, money } from '../utils/studioBooking';
 import { SEO } from '../utils/seo';
 import './HomePage.css';
@@ -67,24 +68,28 @@ const services = [
   {
     name: 'Instrument repair',
     detail: 'Setups, tuning & a new lease on life.',
+    fact: 'Guitars, violins, drums',
     path: '/services/instrument-repair-los-angeles',
     icon: Wrench,
   },
   {
     name: 'Instrument rentals',
     detail: 'The right gear for your next session.',
+    fact: 'Sessions, gigs, events',
     path: '/services/instrument-rentals-los-angeles',
     icon: Drum,
   },
   {
     name: 'Lessons & classes',
     detail: 'Good guidance. Your own pace.',
+    fact: `Guitar & drums $${lessonPricing.guitarDrumsPerHour} / hour`,
     path: '/services/music-lessons-los-angeles',
     icon: GraduationCap,
   },
   {
     name: 'Studio & rehearsal',
     detail: 'A little room for your big ideas.',
+    fact: `${money(bookingPrice(1))} / hour`,
     path: '/services/rehearsal-space-los-angeles',
     icon: Headphones,
   },
@@ -331,49 +336,68 @@ export default function HomePage() {
             <div className="home-local-grid">
               <HomeLocalGallery />
               <div className="home-service-list">
-                {services.map(({ name, detail, path, icon: Icon }) => (
+                {services.map(({ name, detail, fact, path, icon: Icon }) => (
                   <Link to={path} key={path} className="home-service">
                     <Icon size={23} strokeWidth={1.5} />
                     <div>
                       <h3>{name}</h3>
                       <p>{detail}</p>
+                      <span className="home-service-fact">{fact}</span>
                     </div>
                     <ArrowUpRight size={19} />
                   </Link>
                 ))}
               </div>
             </div>
-            <div className="home-booking">
-              <CalendarClock size={29} strokeWidth={1.5} aria-hidden="true" />
-              <div>
-                <h3>Your next session starts here.</h3>
-                <p>Studio & rehearsal / Every day, 6 PM to midnight</p>
-              </div>
-              <div className="home-booking-rate">
-                <strong>
-                  {money(bookingPrice(1))}
-                  <small> / hour</small>
-                </strong>
-                <span>or {money(bookingPrice(4))} for 4 hours</span>
-              </div>
+            <div className="home-session">
+              <CalendarClock size={20} strokeWidth={1.5} aria-hidden="true" />
+              <p>
+                <strong>Studio & rehearsal / Every day, 6 PM to midnight</strong>
+                <span>
+                  {money(bookingPrice(1))} / hour or {money(bookingPrice(4))} for 4 hours. Call to
+                  confirm; online booking is not open yet.
+                </span>
+              </p>
               <Link
                 className="home-button home-button-dark"
                 to="/services/rehearsal-space-los-angeles#local-inquiry"
               >
                 Arrange a session <ArrowUpRight size={17} />
               </Link>
-              <span className="home-booking-note">
-                Los Angeles time. Call to confirm your session; online booking is not open yet.
-              </span>
             </div>
-            <div className="home-address">
-              <span>
-                <MapPin size={16} /> {BUSINESS.addressLine}
-              </span>
-              <a href={BUSINESS.phoneHref}>{BUSINESS.shopHoursNote}</a>
-              <a href={BUSINESS.directions} target="_blank" rel="noreferrer">
-                Get directions <ArrowUpRight size={15} />
-              </a>
+            <div className="home-visit">
+              <div className="home-visit-copy">
+                <p className="home-eyebrow">Find us</p>
+                <h3>Woodland Hills, on Topanga Canyon Blvd.</h3>
+                <p className="home-visit-address">
+                  <MapPin size={16} aria-hidden="true" /> {BUSINESS.addressLine}
+                </p>
+                <a className="home-visit-hours" href={BUSINESS.phoneHref}>
+                  {BUSINESS.shopHoursNote}
+                </a>
+                <div className="home-visit-actions">
+                  <a
+                    className="home-button home-button-dark"
+                    href={BUSINESS.directions}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Get directions <ArrowUpRight size={17} />
+                  </a>
+                  <a className="home-text-link" href={BUSINESS.phoneHref}>
+                    Call {BUSINESS.phoneDisplay}
+                  </a>
+                </div>
+              </div>
+              <div className="home-map">
+                <iframe
+                  title="Map to Sattari Music in Woodland Hills"
+                  src="https://www.google.com/maps?q=SATTARI+Musical+Instruments,+4881+Topanga+Canyon+Blvd+%23202,+Woodland+Hills,+CA+91364&output=embed"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
             </div>
           </div>
         </section>
