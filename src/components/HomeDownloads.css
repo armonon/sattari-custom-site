@@ -1,0 +1,91 @@
+.home-page .home-plugins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-plugins li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+}
+.home-plugins img {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: top;
+}
+.home-plugins h3 {
+  font-size: 22px;
+}
+.home-page .home-plugin-text p {
+  max-width: 42ch;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.home-plugin-text small,
+.home-page .home-plugins-note {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--home-muted);
+}
+.home-plugin-text small {
+  display: block;
+  margin-top: 8px;
+}
+.home-plugin-links {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+.home-plugin-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.home-plugin-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-page .home-plugin-get,
+.home-page .home-plugin-get:hover {
+  padding: 0 20px;
+  border-radius: 8px;
+  color: #fff;
+  background: #245be7;
+  text-decoration: none;
+}
+.home-page .home-plugin-get:hover {
+  background: #1a49c4;
+}
+.home-page .home-plugins-note {
+  margin-top: 40px;
+}
+
+@media (max-width: 760px) {
+  .home-page .home-plugins {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .home-plugins li {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .home-plugin-links {
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+  }
+  .home-plugin-get {
+    justify-content: center;
+    width: 100%;
+  }
+}

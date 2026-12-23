@@ -298,7 +298,7 @@ export default function HomeInstruments() {
       <div className="home-width">
         <div className="home-section-heading">
           <div>
-            <p className="home-eyebrow">03 / Play it right here</p>
+            <p className="home-eyebrow">04 / Play it right here</p>
             <h2 id="home-play-title">Go on, make some noise.</h2>
             <p className="home-section-description">
               A patchable synth and a singing bowl, live in your browser. Nothing to install.
