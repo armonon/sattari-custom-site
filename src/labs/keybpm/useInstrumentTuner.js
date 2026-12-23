@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { reduceSampleRate } from '../../loop/pitch';
 import { detectTunerPitch } from './instrumentTheory';
 
+export const READING_HOLD_MS = 1000;
+
 // A longer input window covers low B on a five-string bass. Processing stays local.
 export default function useInstrumentTuner() {
   const live = useRef(null);
@@ -85,6 +87,7 @@ export default function useInstrumentTuner() {
       let listening = false;
       let heardInputClock = false;
       let retried = false;
+      let lastHeard = -Infinity;
       const update = () => {
         if (live.current !== current) return;
         const clock = context.currentTime;
@@ -101,7 +104,15 @@ export default function useInstrumentTuner() {
           }
           analyser.getFloatTimeDomainData(data);
           const reduced = reduceSampleRate(data, context.sampleRate, 12000);
-          setPitch(detectTunerPitch(reduced.samples, reduced.rate));
+          const heard = detectTunerPitch(reduced.samples, reduced.rate);
+          // A plucked note fades below the detection floor while the player is still
+          // reading it. Keep the last reading briefly instead of blanking the meter.
+          if (heard) {
+            lastHeard = performance.now();
+            setPitch(heard);
+          } else if (performance.now() - lastHeard >= READING_HOLD_MS) {
+            setPitch(null);
+          }
           return;
         }
         const elapsed = performance.now() - lastProgress;

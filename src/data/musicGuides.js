@@ -17,6 +17,8 @@ import { snareTuningGuide } from './snareTuningGuide.js';
 import { violinStringChangeGuide } from './violinStringChangeGuide.js';
 import { practicePadGuide } from './practicePadGuide.js';
 import { separatorGuides } from './stemSeparatorContent.js';
+import { frettedTuningGuides } from './frettedTuningGuides.js';
+import { bowedAndPersianTuningGuides } from './bowedAndPersianTuningGuides.js';
 
 const practiceGuides = [
   {
@@ -232,6 +234,13 @@ const practiceGuides = [
       },
     ],
     related: [
+      '/guides/how-to-use-the-sattari-live-tuner',
+      '/guides/how-to-tune-a-guitar',
+      '/guides/how-to-tune-a-bass-guitar',
+      '/guides/how-to-tune-a-ukulele',
+      '/guides/how-to-tune-a-violin',
+      '/guides/how-to-tune-a-viola',
+      '/guides/how-to-tune-a-cello',
       '/guides/how-to-find-the-key-of-a-song',
       '/guides/how-to-tune-a-snare-drum',
       '/guides/when-does-my-guitar-need-a-setup',
@@ -802,6 +811,11 @@ export const guideCollections = [
       celloStringChangeGuide,
       ukuleleStringChangeGuide,
     ],
+  },
+  {
+    id: 'tuning',
+    title: 'How to tune your instrument',
+    guides: [...frettedTuningGuides, ...bowedAndPersianTuningGuides],
   },
   { id: 'bowed-strings', title: 'Violin and viola', guides: bowedInstrumentGuides },
   { id: 'guitar-and-bass', title: 'Guitar and bass', guides: guitarInstrumentGuides },

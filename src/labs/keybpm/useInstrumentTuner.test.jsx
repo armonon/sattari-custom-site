@@ -286,3 +286,32 @@ it('stops listening when reference audio begins or the page is hidden', async ()
   expect(f.stop).toHaveBeenCalledTimes(2);
   hidden.mockRestore();
 });
+
+it('holds the last reading briefly after a plucked note fades, then clears it', async () => {
+  vi.useFakeTimers();
+  try {
+    let sounding = true;
+    const f = audioFixture({
+      read: (data) => {
+        for (let i = 0; i < data.length; i++)
+          data[i] = sounding ? 0.3 * Math.sin((2 * Math.PI * 110 * i) / 48000) : 0;
+      },
+    });
+    const { result } = renderHook(() => useInstrumentTuner());
+    await act(async () => result.current.start());
+    const timer = setInterval(() => {
+      f.clock.time += 0.09;
+    }, 90);
+    await act(async () => vi.advanceTimersByTimeAsync(400));
+    expect(result.current.pitch?.midi).toBe(45);
+    sounding = false;
+    await act(async () => vi.advanceTimersByTimeAsync(600));
+    expect(result.current.pitch?.midi).toBe(45);
+    await act(async () => vi.advanceTimersByTimeAsync(800));
+    expect(result.current.pitch).toBeNull();
+    expect(result.current.status).toBe('listening');
+    clearInterval(timer);
+  } finally {
+    vi.useRealTimers();
+  }
+});

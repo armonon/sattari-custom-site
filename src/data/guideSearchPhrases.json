@@ -3119,5 +3119,74 @@
     "when new strings don't solve a guitar tuning problem",
     "when should a guitar crack be assessed",
     "when should I stop home guitar maintenance and get an inspection"
+  ],
+  "/guides#tuning": [
+    "how to tune your instrument guides",
+    "tuning guides by instrument",
+    "find tuning instructions for my instrument"
+  ],
+  "/guides/how-to-use-the-sattari-live-tuner": [
+    "how to use the Sattari live tuner",
+    "Sattari live instrument tuner walkthrough",
+    "free browser tuner with microphone and reference tone",
+    "how to read the cents meter on the Sattari tuner",
+    "what does chromatic mode do in the Sattari tuner",
+    "change concert pitch to 442 in the Sattari tuner"
+  ],
+  "/guides/how-to-tune-a-guitar": [
+    "how to tune a guitar",
+    "guitar open tunings for slide and blues",
+    "how to tune a guitar to DADGAD",
+    "tune a guitar with harmonics",
+    "half step down guitar tuning notes",
+    "how to tune a twelve string guitar"
+  ],
+  "/guides/how-to-tune-a-bass-guitar": [
+    "how to tune a bass guitar",
+    "five string bass tuning notes",
+    "tune a bass with harmonics",
+    "drop D bass tuning",
+    "how is an upright bass tuned"
+  ],
+  "/guides/how-to-tune-a-ukulele": [
+    "how to tune a ukulele",
+    "low G ukulele tuning",
+    "baritone ukulele tuning notes",
+    "why does my new ukulele keep going flat",
+    "ukulele D tuning A D F sharp B"
+  ],
+  "/guides/how-to-tune-a-violin": [
+    "how to tune a violin",
+    "fiddle cross tunings",
+    "tune a violin in fifths by ear",
+    "Arabic violin tuning",
+    "violin fine tuners or pegs for tuning",
+    "baroque violin pitch 415 on a tuner"
+  ],
+  "/guides/how-to-tune-a-viola": [
+    "how to tune a viola",
+    "viola C string tuning",
+    "tune a viola in fifths with a piano",
+    "five string viola tuning"
+  ],
+  "/guides/how-to-tune-a-cello": [
+    "how to tune a cello",
+    "tune a cello with harmonics",
+    "cello scordatura for Bach fifth suite",
+    "cello C string tuner reading jumps"
+  ],
+  "/guides/how-to-tune-a-persian-tar-or-setar": [
+    "how to tune a Persian tar",
+    "how to tune a setar",
+    "tar tuning do sol do",
+    "setar tuning for different dastgah",
+    "koron on a chromatic tuner"
+  ],
+  "/guides/how-to-tune-an-oud": [
+    "how to tune an oud",
+    "Arabic oud tuning C F A D G C",
+    "Turkish oud tuning notes",
+    "tune oud unison pairs by ear",
+    "Iraqi oud tuning high F"
   ]
 }

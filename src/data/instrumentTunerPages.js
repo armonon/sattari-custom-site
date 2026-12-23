@@ -21,6 +21,7 @@ const instruments = [
       ],
     ],
     links: [
+      ['How to tune a guitar in standard, drop D and open tunings', '/guides/how-to-tune-a-guitar'],
       [
         'Change nylon strings on a classical guitar',
         '/guides/how-to-change-classical-guitar-strings',
@@ -61,6 +62,7 @@ const instruments = [
       ],
     ],
     links: [
+      ['How to tune a violin with pegs and fine tuners', '/guides/how-to-tune-a-violin'],
       ['Change one violin string, step by step', '/guides/how-to-change-a-violin-string'],
       ['How to choose a violin for a first lesson', '/guides/choose-a-violin-for-beginners'],
       ['Violin restringing in Woodland Hills', '/services/violin-restringing-woodland-hills'],
@@ -90,6 +92,7 @@ const instruments = [
       ],
     ],
     links: [
+      ['How to tune a viola by tuner and by fifths', '/guides/how-to-tune-a-viola'],
       ['Change one viola string, step by step', '/guides/how-to-change-a-viola-string'],
       ['Hear the difference between violin and viola', '/guides/violin-vs-viola'],
       ['Compare violin tuning', '/tuner/violin'],
@@ -118,6 +121,7 @@ const instruments = [
       ],
     ],
     links: [
+      ['How to tune a cello with fine tuners and harmonics', '/guides/how-to-tune-a-cello'],
       ['Change one cello string, step by step', '/guides/how-to-change-a-cello-string'],
       ['Compare viola tuning', '/tuner/viola'],
       ['Explore all instrument tunings', '/studio/keybpm#live-tuner'],
@@ -145,6 +149,7 @@ const instruments = [
       ],
     ],
     links: [
+      ['How to tune a four- or five-string bass', '/guides/how-to-tune-a-bass-guitar'],
       ['Change bass guitar strings, step by step', '/guides/how-to-change-bass-guitar-strings'],
       ['Compare four- and five-string bass guitars', '/guides/how-to-choose-a-bass-guitar'],
       ['Practice bass with isolated stems', '/guides/practice-bass-with-isolated-stems'],
@@ -174,6 +179,7 @@ const instruments = [
       ],
     ],
     links: [
+      ['How to tune a high-G, low-G or baritone ukulele', '/guides/how-to-tune-a-ukulele'],
       ['How to restring a ukulele', '/guides/how-to-change-ukulele-strings'],
       ['Explore all tunings and scales', '/studio/keybpm#live-tuner'],
       ['Explore Sattari music tools', '/hub'],

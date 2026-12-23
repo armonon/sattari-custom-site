@@ -143,6 +143,21 @@ function StemAudioExample({ includeOriginal = true }) {
 export function GuideIndex() {
   const tasks = [
     [
+      'Tune an instrument',
+      [
+        ['Meet the live tuner', 'how-to-use-the-sattari-live-tuner'],
+        ['Guitar', 'how-to-tune-a-guitar'],
+        ['Bass guitar', 'how-to-tune-a-bass-guitar'],
+        ['Ukulele', 'how-to-tune-a-ukulele'],
+        ['Violin', 'how-to-tune-a-violin'],
+        ['Viola', 'how-to-tune-a-viola'],
+        ['Cello', 'how-to-tune-a-cello'],
+        ['Persian tar and setar', 'how-to-tune-a-persian-tar-or-setar'],
+        ['Oud', 'how-to-tune-an-oud'],
+        ['Snare drum', 'how-to-tune-a-snare-drum'],
+      ],
+    ],
+    [
       'Change a string',
       [
         ['Acoustic guitar', 'how-to-change-acoustic-guitar-strings'],
