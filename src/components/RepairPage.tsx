@@ -6,6 +6,7 @@ import { SEO, StructuredData } from '../utils/seo';
 import { BUSINESS, PAGE_SEO, breadcrumbSchema, businessSchema } from '../data/siteSeo';
 import { guitarStringPricing } from '../data/guitarStringPricing';
 import './LocalSeoPage.css';
+import './RepairPage.css';
 
 const repairFaqs = [
   {
@@ -23,6 +24,24 @@ const repairFaqs = [
   {
     q: 'Can my instrument be ready before a gig or lesson?',
     a: 'Include your deadline in the request. Turnaround depends on the assessment, parts and workload, so same-day service is not guaranteed. Confirm a completion estimate with the team before making plans.',
+  },
+];
+
+const repairPaths = [
+  {
+    title: 'Restore your old instrument',
+    body: 'An instrument that has been in the closet for years, or one with sentimental value, can often play again. Tell us its history and what is wrong, and we will confirm what is realistic.',
+    cta: 'Ask about restoration',
+  },
+  {
+    title: 'Customize your guitar',
+    body: 'Want your guitar to feel or sound different? Describe what you would like to change and we will talk through the options for your guitar.',
+    cta: 'Ask about customizing',
+  },
+  {
+    title: 'Get it adjusted',
+    body: 'Action too high, buzzing, hard to play or out of tune? A setup and adjustment can make an instrument easier and more enjoyable to play.',
+    cta: 'Ask about an adjustment',
   },
 ];
 
@@ -111,11 +130,11 @@ export default function RepairPage() {
       <div className="container repair-hero">
         <div className="repair-hero-copy">
           <p className="eyebrow">Los Angeles instrument repair</p>
-          <h1>Guitar, violin and instrument repair in Los Angeles</h1>
+          <h1>Restore, repair and customize your instrument</h1>
           <p>
-            Broken string, buzzing fret or rattling drum hardware? Tell us what you hear and which
-            instrument you play. Our Woodland Hills shop takes repair and setup appointments for
-            musicians across Los Angeles.
+            Bring back an old instrument, customize your guitar, or get it adjusted so it plays the
+            way you want. Our Woodland Hills shop takes repair, restoration and setup appointments
+            for musicians across Los Angeles. Tell us what you hear and which instrument you play.
           </p>
           <div className="hero-actions services-actions">
             <a className="button button-solid" href="#repair-inquiry">
@@ -144,6 +163,22 @@ export default function RepairPage() {
           </div>
         </div>
       </div>
+
+      <section className="container repair-paths" aria-labelledby="repair-paths-title">
+        <div className="section-header narrow">
+          <p className="eyebrow">What do you need?</p>
+          <h2 id="repair-paths-title">Three ways we can help your instrument</h2>
+        </div>
+        <div className="repair-paths-grid">
+          {repairPaths.map((path) => (
+            <article className="info-card repair-path-card" key={path.title}>
+              <h3>{path.title}</h3>
+              <p>{path.body}</p>
+              <a href="#repair-inquiry">{path.cta}</a>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section className="container local-advice" aria-labelledby="repair-by-instrument">
         <div>

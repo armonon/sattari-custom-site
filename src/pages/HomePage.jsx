@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import OptimizedProductImage from '../components/OptimizedProductImage';
 import HomeHeroBackground from '../components/HomeHeroBackground';
+import HomeInstruments from '../components/HomeInstruments';
 import HomeLocalGallery from '../components/HomeLocalGallery';
 import { BUSINESS, PAGE_SEO } from '../data/siteSeo';
 import { guitarStringPricing } from '../data/guitarStringPricing';
@@ -137,6 +138,11 @@ const tools = [
   },
 ];
 
+// For now the homepage features only these two tools. Studio and Learn stay
+// in the list above and on /hub, so restoring them here is a one-line change.
+const HOME_HUB_PATHS = ['/stem-separator', '/studio/keybpm'];
+const homeTools = tools.filter((tool) => HOME_HUB_PATHS.includes(tool.path));
+
 export default function HomePage() {
   return (
     <>
@@ -225,8 +231,16 @@ export default function HomePage() {
               </span>
               <ArrowDown size={19} />
             </a>
-            <a href="#home-hub">
+            <a href="#home-play">
               <span className="home-path-number">03</span>
+              <span>
+                <strong>Play something</strong>
+                <small>Live instruments</small>
+              </span>
+              <ArrowDown size={19} />
+            </a>
+            <a href="#home-hub">
+              <span className="home-path-number">04</span>
               <span>
                 <strong>Follow your curiosity</strong>
                 <small>Sattari Hub</small>
@@ -364,6 +378,8 @@ export default function HomePage() {
           </div>
         </section>
 
+        <HomeInstruments />
+
         <section
           id="home-hub"
           className="home-digital home-section"
@@ -373,13 +389,14 @@ export default function HomePage() {
             <div className="home-section-heading">
               <div>
                 <p className="home-eyebrow">
-                  <AudioLines size={16} /> 03 / A space for your next idea
+                  <AudioLines size={16} /> 04 / A space for your next idea
                 </p>
                 <h2 id="home-hub-title">
                   Sattari Hub<span>.</span>
                 </h2>
                 <p className="home-section-description">
-                  Learn guitar online, create a mix, or separate a song.
+                  Separate a song into stems, tune your instrument, and find a song&apos;s key and
+                  tempo.
                 </p>
               </div>
               <Link to="/hub" className="home-button home-button-light">
@@ -387,7 +404,7 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="home-tools">
-              {tools.map(
+              {homeTools.map(
                 ({
                   name,
                   category,
@@ -425,6 +442,12 @@ export default function HomePage() {
                 )
               )}
             </div>
+            {/* Plain links keep Learn and Studio reachable from the homepage
+                (scripts/check-seo.mjs requires them) while only two tools are featured. */}
+            <p className="home-hub-more">
+              Also in the Hub: <Link to="/learn">Learn guitar</Link> and{' '}
+              <Link to="/studio">Sattari Studio</Link>.
+            </p>
           </div>
         </section>
 

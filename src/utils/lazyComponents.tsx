@@ -111,6 +111,7 @@ export function lazyPage(
 // Lazy load pages for code splitting
 export const HomePage = lazyPage(() => import('@pages/HomePage'));
 export const AboutPage = lazyPage(() => import('@components/AboutPage'));
+export const FounderPage = lazyPage(() => import('@components/FounderPage'));
 export const ShopPage = lazyPage(() => import('@components/ShopPage'));
 export const Category = lazyPage(() => import('@pages/Category'));
 export const ProductDetail = lazyPage(() => import('@pages/ProductDetail'));

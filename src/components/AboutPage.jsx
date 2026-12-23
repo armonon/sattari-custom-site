@@ -65,7 +65,7 @@ export default function AboutPage() {
               <h2>Premium gear, direct guidance, and a more elevated buying experience.</h2>
               <ul className="bullet-list hero-bullet-list">
                 <li>Curated gear from pros</li>
-                <li>30+ years of hands-on expertise</li>
+                <li>50 years of drumming experience</li>
                 <li>California-based brand support</li>
                 <li>Direct connection to the founder</li>
               </ul>
