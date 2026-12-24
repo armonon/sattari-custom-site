@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowRight, Download, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, ArrowUp, Download, MapPin, Phone } from 'lucide-react';
 import { SEO, StructuredData } from '../utils/seo';
 import {
   BUSINESS,
@@ -21,6 +21,9 @@ import GuideFinder from '../components/GuideFinder';
 import ChoiceHistoryAid from '../components/ChoiceHistoryAid';
 import StringLessonAid from '../components/StringLessonAid';
 import { PracticeGuideAid } from '../components/PracticeGuideAid';
+import InstrumentTuner from '../labs/keybpm/InstrumentTuner';
+import '../labs/audio/audioLabs.css';
+import './InstrumentTunerPage.css';
 import './MusicResources.css';
 
 const guidePath = (guide) => `/guides/${guide.slug}`;
@@ -142,6 +145,21 @@ function StemAudioExample({ includeOriginal = true }) {
 
 export function GuideIndex() {
   const tasks = [
+    [
+      'Tune an instrument',
+      [
+        ['Meet the live tuner', 'how-to-use-the-sattari-live-tuner'],
+        ['Guitar', 'how-to-tune-a-guitar'],
+        ['Bass guitar', 'how-to-tune-a-bass-guitar'],
+        ['Ukulele', 'how-to-tune-a-ukulele'],
+        ['Violin', 'how-to-tune-a-violin'],
+        ['Viola', 'how-to-tune-a-viola'],
+        ['Cello', 'how-to-tune-a-cello'],
+        ['Persian tar and setar', 'how-to-tune-a-persian-tar-or-setar'],
+        ['Oud', 'how-to-tune-an-oud'],
+        ['Snare drum', 'how-to-tune-a-snare-drum'],
+      ],
+    ],
     [
       'Change a string',
       [
@@ -311,10 +329,14 @@ function AudioComparison({ examples, credit }) {
   );
 }
 
-function LessonPhoto({ photo }) {
+function LessonPhoto({ photo, newTab }) {
   return (
     <figure className="guide-step-photo">
-      <a href={photo.src} aria-label={`Open full-size photo: ${photo.alt}`}>
+      <a
+        href={photo.src}
+        aria-label={`Open full-size photo: ${photo.alt}`}
+        {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}
+      >
         <img
           width={photo.width}
           height={photo.height}
@@ -342,12 +364,38 @@ function LessonPhoto({ photo }) {
 
 function GuideSection({ section, sources, slug }) {
   const source = sources?.find((item) => item.url === section.sourceUrl);
+  const photoBlock =
+    !section.stringPhotoLabels && section.photos?.length === 2 && section.photoRow ? (
+      <div className="guide-photo-row">
+        {section.photos.map((photo) => (
+          <LessonPhoto key={photo.src} photo={photo} newTab={section.photosFirst} />
+        ))}
+      </div>
+    ) : (
+      !section.stringPhotoLabels &&
+      section.photos?.map((photo) => (
+        <LessonPhoto key={photo.src} photo={photo} newTab={section.photosFirst} />
+      ))
+    );
   return (
     <section className="resource-section" id={section.id}>
       <h2>{section.title}</h2>
       {section.paragraphs?.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
+      {section.photosFirst && photoBlock}
+      {section.figure && (
+        <figure className="guide-figure">
+          <img
+            src={section.figure.src}
+            alt={section.figure.alt}
+            width={section.figure.width}
+            height={section.figure.height}
+            loading="lazy"
+          />
+          <figcaption>{section.figure.caption}</figcaption>
+        </figure>
+      )}
       {section.audioExamples && (
         <AudioComparison examples={section.audioExamples} credit={section.audioCredit} />
       )}
@@ -391,14 +439,22 @@ function GuideSection({ section, sources, slug }) {
         section={section}
         renderPhoto={(photo) => <LessonPhoto key={photo.src} photo={photo} />}
       />
-      {!section.stringPhotoLabels &&
-        section.photos?.map((photo) => <LessonPhoto key={photo.src} photo={photo} />)}
+      {!section.photosFirst && photoBlock}
       {source && (
-        <p>
-          <a href={source.url}>{source.label}</a>
+        <p className="guide-source">
+          Source: <a href={source.url}>{source.label}</a>
         </p>
       )}
-      {section.link && <Link to={section.link.path}>{section.link.label}</Link>}
+      {section.link && (
+        <Link className="guide-inline-link" to={section.link.path}>
+          {section.link.label} <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      )}
+      {section.tunerLink && (
+        <a className="guide-inline-link" href="#live-tuner">
+          Back to the tuner <ArrowUp size={16} aria-hidden="true" />
+        </a>
+      )}
       <PracticeGuideAid slug={slug} sectionId={section.id} />
     </section>
   );
@@ -486,7 +542,16 @@ export function GuideArticle() {
         )}
       </p>
       <p className="resource-lead">{guide.answer}</p>
-      {photos.length > 0 && (
+      {guide.tuner && (
+        <div className="alab-page instrument-tuner-page guide-tuner">
+          <InstrumentTuner
+            key={guide.slug}
+            initialPreset={guide.tuner.preset}
+            embed={guide.tuner}
+          />
+        </div>
+      )}
+      {photos.length > 0 && !guide.tuner && (
         <p className="guide-photo-instruction">Select any close-up to open the full-size photo.</p>
       )}
       {leadSection && (
@@ -526,7 +591,7 @@ export function GuideArticle() {
           PDF)
         </a>
       )}
-      {guide.image && (
+      {guide.image && !guide.tuner && (
         <figure
           className={
             guide.imageCredit || !guide.action

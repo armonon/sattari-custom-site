@@ -22,10 +22,12 @@ export default function InstrumentTuner({
   onBeforeListen = () => {},
   instrumentPage,
   initialPreset,
+  // Inside an article: a heading and intro for that page, no scale panel.
+  embed,
 }) {
   const tuner = useInstrumentTuner();
   const [instrument, setInstrument] = useState(initialPreset ?? instrumentPage?.slug ?? 'guitar');
-  const [target, setTarget] = useState(0);
+  const [target, setTarget] = useState(embed?.string ?? 0);
   const [reference, setReference] = useState(440);
   const [root, setRoot] = useState(instrumentPage?.root ?? 'C');
   const [scale, setScale] = useState('major');
@@ -91,10 +93,11 @@ export default function InstrumentTuner({
     <section className="instrument-lab" id="live-tuner" aria-labelledby="live-tuner-heading">
       <header className="instrument-lab-heading">
         <Heading id="live-tuner-heading">
-          {instrumentPage?.heading ?? 'Live instrument tuner'}
+          {instrumentPage?.heading ?? embed?.heading ?? 'Live instrument tuner'}
         </Heading>
         <p>
           {instrumentPage?.intro ??
+            embed?.intro ??
             'Tap a string to hear it, or start the microphone to measure the note you play.'}
         </p>
       </header>
@@ -102,7 +105,7 @@ export default function InstrumentTuner({
         <div className="instrument-setup">
           <div className="instrument-controls instrument-preset">
             <label>
-              {instrumentPage ? 'Tuning' : 'Instrument'}
+              {embed?.targets ? 'Mode' : instrumentPage || embed?.presets ? 'Tuning' : 'Instrument'}
               <select
                 value={instrument}
                 onChange={(e) => {
@@ -110,11 +113,13 @@ export default function InstrumentTuner({
                   setTarget(0);
                 }}
               >
-                {(instrumentPage?.presets ?? Object.keys(INSTRUMENTS)).map((id) => (
-                  <option key={id} value={id}>
-                    {INSTRUMENTS[id].name}
-                  </option>
-                ))}
+                {(instrumentPage?.presets ?? embed?.presets ?? Object.keys(INSTRUMENTS)).map(
+                  (id) => (
+                    <option key={id} value={id}>
+                      {embed?.targets && id === 'chromatic' ? 'Chromatic' : INSTRUMENTS[id].name}
+                    </option>
+                  )
+                )}
               </select>
             </label>
             <label>
@@ -183,7 +188,7 @@ export default function InstrumentTuner({
                     ? 'Choose another string to change the pitch.'
                     : listening || requesting
                       ? 'Choose a string to set the microphone target.'
-                      : 'The reference tone plays until you stop it.'}
+                      : 'The reference tone plays until you stop it or start the microphone.'}
                 </p>
               </div>
               {!listening && !requesting && (
@@ -201,8 +206,8 @@ export default function InstrumentTuner({
             </>
           ) : (
             <p className="instrument-chromatic">
-              Chromatic mode follows the nearest note from 25 to 2,000 Hz. Start the microphone and
-              play one sustained note at a time.
+              {embed?.targets ??
+                'Chromatic mode follows the nearest note from 25 to 2,000 Hz. Start the microphone and play one sustained note at a time.'}
             </p>
           )}
         </div>
@@ -316,90 +321,94 @@ export default function InstrumentTuner({
         Microphone audio stays on this device. For a steadier reading, pluck or bow one string at a
         time in a quiet room.
       </p>
-      <div className="instrument-scales" id="scales">
-        <h2>Scales to play and hear</h2>
-        <p>Choose a root and scale, then play the sequence or tap a single note.</p>
-        {detected && (
-          <button
-            className="instrument-song-key"
-            type="button"
-            onClick={() => {
-              stopScale();
-              setRoot(detected.tonic);
-              setScale(detected.minor ? 'minor' : 'major');
-            }}
-          >
-            Use song key: {songKey}
-          </button>
-        )}
-        <div className="instrument-controls instrument-scale-controls" onChange={stopScale}>
-          <label>
-            Scale root
-            <select value={root} onChange={(e) => setRoot(e.target.value)}>
-              {rootOptions.map((name) => (
-                <option key={name} value={name}>
-                  {musicalAccidentals(name)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Scale type
-            <select value={scale} onChange={(e) => setScale(e.target.value)}>
-              {Object.entries(SCALES).map(([id, item]) => (
-                <option key={id} value={id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Starting octave
-            <select value={octave} onChange={(e) => setOctave(Number(e.target.value))}>
-              {[1, 2, 3, 4].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="instrument-scale-notes" role="group" aria-label="Scale notes">
-          {scalePitches.map(({ midi, label }, i) => (
-            <button type="button" key={midi} onClick={() => void play([midi])}>
-              <strong>{label}</strong>
-              <small>Note {i + 1}</small>
+      {!embed && (
+        <div className="instrument-scales" id="scales">
+          <h2>Scales to play and hear</h2>
+          <p>Choose a root and scale, then play the sequence or tap a single note.</p>
+          {detected && (
+            <button
+              className="instrument-song-key"
+              type="button"
+              onClick={() => {
+                stopScale();
+                setRoot(detected.tonic);
+                setScale(detected.minor ? 'minor' : 'major');
+              }}
+            >
+              Use song key: {songKey}
             </button>
-          ))}
+          )}
+          <div className="instrument-controls instrument-scale-controls" onChange={stopScale}>
+            <label>
+              Scale root
+              <select value={root} onChange={(e) => setRoot(e.target.value)}>
+                {rootOptions.map((name) => (
+                  <option key={name} value={name}>
+                    {musicalAccidentals(name)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Scale type
+              <select value={scale} onChange={(e) => setScale(e.target.value)}>
+                {Object.entries(SCALES).map(([id, item]) => (
+                  <option key={id} value={id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Starting octave
+              <select value={octave} onChange={(e) => setOctave(Number(e.target.value))}>
+                {[1, 2, 3, 4].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="instrument-scale-notes" role="group" aria-label="Scale notes">
+            {scalePitches.map(({ midi, label }, i) => (
+              <button type="button" key={midi} onClick={() => void play([midi])}>
+                <strong>{label}</strong>
+                <small>Note {i + 1}</small>
+              </button>
+            ))}
+          </div>
+          <div className="instrument-actions">
+            <button
+              type="button"
+              className="alab-button"
+              onClick={() =>
+                sounding === 'scale'
+                  ? stopTones()
+                  : void play(scalePitches.map((note) => note.midi))
+              }
+            >
+              {sounding === 'scale' ? (
+                <>
+                  <Square size={13} fill="currentColor" aria-hidden="true" />
+                  Stop scale
+                </>
+              ) : (
+                <>
+                  <Play size={15} aria-hidden="true" />
+                  Play {musicalAccidentals(root)} {SCALES[scale].name.toLowerCase()} scale
+                </>
+              )}
+            </button>
+          </div>
+          {toneError && toneError.mode !== 'reference' && (
+            <p role="alert" className="alab-error">
+              {toneError.message}
+            </p>
+          )}
         </div>
-        <div className="instrument-actions">
-          <button
-            type="button"
-            className="alab-button"
-            onClick={() =>
-              sounding === 'scale' ? stopTones() : void play(scalePitches.map((note) => note.midi))
-            }
-          >
-            {sounding === 'scale' ? (
-              <>
-                <Square size={13} fill="currentColor" aria-hidden="true" />
-                Stop scale
-              </>
-            ) : (
-              <>
-                <Play size={15} aria-hidden="true" />
-                Play {musicalAccidentals(root)} {SCALES[scale].name.toLowerCase()} scale
-              </>
-            )}
-          </button>
-        </div>
-        {toneError && toneError.mode !== 'reference' && (
-          <p role="alert" className="alab-error">
-            {toneError.message}
-          </p>
-        )}
-      </div>
-      {!instrumentPage && (
+      )}
+      {!instrumentPage && !embed && (
         <aside className="instrument-service">
           <h3>Fresh strings, then tune up</h3>
           <p>

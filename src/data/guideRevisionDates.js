@@ -1,6 +1,6 @@
 // Change a date when its published guide receives a substantive edit.
 export const guideRevisionDates = {
-  '/guides': '2026-11-26',
+  '/guides': '2026-12-23',
   '/guides/how-to-change-persian-tar-strings': '2026-11-26',
   '/guides/how-to-change-setar-strings': '2026-11-26',
   '/guides/how-to-change-oud-strings': '2026-11-26',
@@ -12,6 +12,15 @@ export const guideRevisionDates = {
   '/guides/how-to-change-a-viola-string': '2026-11-26',
   '/guides/how-to-change-a-cello-string': '2026-11-26',
   '/guides/how-to-change-ukulele-strings': '2026-11-26',
+  '/guides/how-to-use-the-sattari-live-tuner': '2026-12-23',
+  '/guides/how-to-tune-a-guitar': '2026-12-23',
+  '/guides/how-to-tune-a-bass-guitar': '2026-12-23',
+  '/guides/how-to-tune-a-ukulele': '2026-12-23',
+  '/guides/how-to-tune-a-violin': '2026-12-23',
+  '/guides/how-to-tune-a-viola': '2026-12-23',
+  '/guides/how-to-tune-a-cello': '2026-12-23',
+  '/guides/how-to-tune-a-persian-tar-or-setar': '2026-12-23',
+  '/guides/how-to-tune-an-oud': '2026-12-23',
   '/guides/choose-a-violin-for-beginners': '2026-11-26',
   '/guides/how-to-choose-a-viola': '2026-11-26',
   '/guides/violin-vs-viola': '2026-11-26',

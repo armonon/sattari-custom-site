@@ -125,6 +125,15 @@ const guidePages = {
   '/guides/history-of-the-guitar': 'guide-guitar-history',
   '/guides/tar-setar-and-sitar': 'guide-tar-setar-sitar',
   '/guides/instruments-of-iran': 'guide-iran-instruments',
+  '/guides/how-to-use-the-sattari-live-tuner': 'guide-live-tuner',
+  '/guides/how-to-tune-a-guitar': 'guide-guitar-tuning',
+  '/guides/how-to-tune-a-bass-guitar': 'guide-bass-tuning',
+  '/guides/how-to-tune-a-ukulele': 'guide-ukulele-tuning',
+  '/guides/how-to-tune-a-violin': 'guide-violin-tuning',
+  '/guides/how-to-tune-a-viola': 'guide-viola-tuning',
+  '/guides/how-to-tune-a-cello': 'guide-cello-tuning',
+  '/guides/how-to-tune-a-persian-tar-or-setar': 'guide-tar-setar-tuning',
+  '/guides/how-to-tune-an-oud': 'guide-oud-tuning',
 };
 export const PRODUCT_ORIGIN_PAGES = [...Object.values(salesPages), 'guide-violin-choice'];
 export const METRIC_PAGES = [
