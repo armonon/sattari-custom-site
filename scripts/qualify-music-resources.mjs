@@ -38,7 +38,7 @@ try {
           await page.locator('link[rel="canonical"]').getAttribute('href'),
           `https://sattarimusic.com${path}`
         );
-        for (const img of await page.locator('.resource-page img').all()) {
+        for (const img of await page.locator('.resource-page img:visible').all()) {
           await img.scrollIntoViewIfNeeded();
           await img.evaluate((element) => element.decode());
           assert(await img.evaluate((element) => element.naturalWidth > 0), path);

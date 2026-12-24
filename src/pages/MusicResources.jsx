@@ -17,6 +17,7 @@ import { toolDetails, toolReferencePath } from '../data/toolDetails';
 import { getProductBySlug } from '../data/catalog';
 import NotFoundPage from '../components/NotFoundPage';
 import { AnalyticsChoice } from '../components/SiteMeasurement';
+import GuideBrowser from '../components/GuideBrowser';
 import GuideFinder from '../components/GuideFinder';
 import ChoiceHistoryAid from '../components/ChoiceHistoryAid';
 import StringLessonAid from '../components/StringLessonAid';
@@ -144,65 +145,11 @@ function StemAudioExample({ includeOriginal = true }) {
 }
 
 export function GuideIndex() {
-  const tasks = [
-    [
-      'Tune an instrument',
-      [
-        ['Meet the live tuner', 'how-to-use-the-sattari-live-tuner'],
-        ['Guitar', 'how-to-tune-a-guitar'],
-        ['Bass guitar', 'how-to-tune-a-bass-guitar'],
-        ['Ukulele', 'how-to-tune-a-ukulele'],
-        ['Violin', 'how-to-tune-a-violin'],
-        ['Viola', 'how-to-tune-a-viola'],
-        ['Cello', 'how-to-tune-a-cello'],
-        ['Persian tar and setar', 'how-to-tune-a-persian-tar-or-setar'],
-        ['Oud', 'how-to-tune-an-oud'],
-        ['Snare drum', 'how-to-tune-a-snare-drum'],
-      ],
-    ],
-    [
-      'Change a string',
-      [
-        ['Acoustic guitar', 'how-to-change-acoustic-guitar-strings'],
-        ['Classical guitar', 'how-to-change-classical-guitar-strings'],
-        ['Electric guitar', 'how-to-change-electric-guitar-strings'],
-        ['Bass guitar', 'how-to-change-bass-guitar-strings'],
-        ['Violin', 'how-to-change-a-violin-string'],
-        ['Viola', 'how-to-change-a-viola-string'],
-        ['Cello', 'how-to-change-a-cello-string'],
-        ['Ukulele', 'how-to-change-ukulele-strings'],
-        ['Persian tar', 'how-to-change-persian-tar-strings'],
-        ['Setar', 'how-to-change-setar-strings'],
-        ['Oud', 'how-to-change-oud-strings'],
-      ],
-    ],
-    [
-      'Choose an instrument',
-      [
-        ['Violin', 'choose-a-violin-for-beginners'],
-        ['Viola', 'how-to-choose-a-viola'],
-        ['Acoustic guitar', 'choose-a-beginner-acoustic-guitar'],
-        ['Electric guitar', 'how-to-choose-an-electric-guitar'],
-        ['Bass guitar', 'how-to-choose-a-bass-guitar'],
-        ['Cymbals', 'choose-your-first-cymbals'],
-      ],
-    ],
-    [
-      'Identify a sound',
-      [
-        ['Violin and viola', 'violin-vs-viola'],
-        ['Tar, setar and sitar', 'tar-setar-and-sitar'],
-        ['Instruments of Iran', 'instruments-of-iran'],
-        ['Snare drum tunings', 'how-to-tune-a-snare-drum#before-and-after'],
-        ['Song key and tempo', 'find-song-key-and-bpm'],
-      ],
-    ],
-  ];
   return (
     <Page
       title="Music Guides"
-      seoTitle="Beginner Music Guides for Strings, Instrument Care and Practice"
-      description="Learn how to choose a first instrument, change strings with close-up photos, compare sounds by ear, and practice with song stems in Sattari’s music guides."
+      seoTitle="Music Guides: Tune, Restring and Choose an Instrument"
+      description="Free step-by-step music guides with real photos. Tune, restring, choose and care for guitar, violin, ukulele, tar, oud and drums, with a free online tuner."
     >
       <StructuredData
         data={{
@@ -228,69 +175,15 @@ export function GuideIndex() {
         }}
       />
       <p className="resource-lead">
-        Compare two instruments by ear, follow a string from bridge to tuning peg, or turn a song
-        into a backing track for practice.
+        Tune it, restring it, choose it or play it. Free step-by-step lessons with real photos.
       </p>
-      <GuideFinder />
-      <nav className="guide-task-links" aria-label="Start with a task">
-        {tasks.map(([label, links]) => (
-          <details key={label}>
-            <summary>{label}</summary>
-            <ul>
-              {links.map(([name, slug]) => (
-                <li key={slug}>
-                  <Link to={'/guides/' + slug}>{name}</Link>
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))}
-      </nav>
-      <nav aria-label="Guide topics" id="guide-topics" className="guide-topics">
-        {guideCollections.map((collection) => (
-          <a key={collection.id} href={`#${collection.id}`}>
-            {collection.title}
-          </a>
-        ))}
-      </nav>
-      {guideCollections.map((collection) => (
-        <section className="guide-collection" key={collection.id} aria-labelledby={collection.id}>
-          <h2 id={collection.id}>{collection.title}</h2>
-          <div className="guide-list">
-            {collection.guides.map((guide) => (
-              <article key={guide.slug}>
-                {guide.image && (
-                  <Link
-                    className="guide-image"
-                    to={guidePath(guide)}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
-                    <img src={guide.image} alt="" loading="lazy" width="96" height="100" />
-                  </Link>
-                )}
-                <div>
-                  <h3>
-                    <Link to={guidePath(guide)}>{guide.title}</Link>
-                  </h3>
-                  <p>{guide.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      ))}
-      <section className="resource-section">
-        <h2>Know your tools</h2>
-        <div className="resource-tool-links">
-          {Object.values(toolDetails).map((tool) => (
-            <Link to={toolReferencePath(tool)} key={tool.key}>
-              {tool.name}
-              <ArrowRight size={18} />
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="guide-start">
+        <GuideFinder />
+        <Link className="resource-action" to="/studio/keybpm#live-tuner">
+          Open the free tuner <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      </div>
+      <GuideBrowser />
     </Page>
   );
 }

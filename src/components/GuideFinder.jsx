@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { guideCollections } from '../data/musicGuides';
-import { buildGuideFinder, findGuideSections } from '../utils/guideFinder';
+import { musicGuides } from '../data/musicGuides';
+import { guideGroups } from '../data/guideIndex';
+import { buildGuideSearch, searchGuides } from '../utils/guideSearch';
+
+const cards = guideGroups.flatMap((group) => group.guides);
 
 let loadedIndex;
 function loadIndex() {
   if (!loadedIndex) {
     loadedIndex = import('../data/guideSearchPhrases.json')
-      .then(({ default: phrases }) => buildGuideFinder(phrases, guideCollections))
+      .then(({ default: phrases }) => buildGuideSearch(phrases, cards, musicGuides))
       .catch((error) => {
         loadedIndex = undefined;
         throw error;
@@ -40,7 +43,17 @@ export default function GuideFinder() {
       mounted = false;
     };
   }, [active, index]);
-  const results = active && index ? findGuideSections(index, text) : [];
+  // Bring the search back when someone returns from a guide. It is kept with
+  // this history entry only, so a fresh visit starts empty.
+  useEffect(() => {
+    const saved = window.history.state?.guideQuery;
+    if (typeof saved === 'string') setText(saved);
+  }, []);
+  function search(value) {
+    setText(value);
+    window.history.replaceState({ ...window.history.state, guideQuery: value }, '');
+  }
+  const { results, meant, offer } = active && index ? searchGuides(index, text) : { results: [] };
   return (
     <div className="guide-finder" role="search" aria-label="Search the music guides">
       <label htmlFor="guide-query">Search the guides</label>
@@ -51,27 +64,48 @@ export default function GuideFinder() {
           type="search"
           value={text}
           maxLength={200}
-          placeholder="Try “how to tie oud strings”"
-          onChange={(event) => setText(event.target.value)}
+          placeholder="Try “tune a violin” or “broken string”"
+          onChange={(event) => search(event.target.value)}
         />
       </div>
       <div role="status" className={active ? 'guide-search-status' : undefined}>
         {active &&
           (index
             ? results.length
-              ? 'Suggested passages'
-              : 'No matching passage. Try an instrument name or browse the topics below.'
+              ? meant
+                ? `Showing results for “${meant}”`
+                : 'Best matches'
+              : 'No match yet. Try an instrument name, or pick one below.'
             : failed
-              ? 'Guide search could not load. Browse the topics below.'
-              : 'Finding passages…')}
+              ? 'Guide search could not load. Pick an instrument below.'
+              : 'Searching…')}
       </div>
+      {active && offer && (
+        <p className="guide-finder-shop">
+          {offer === 'lessons' ? (
+            <>
+              Looking for a teacher?{' '}
+              <Link to="/services/music-lessons-los-angeles">See music lessons</Link>
+            </>
+          ) : (
+            <>
+              Looking for prices? <Link to="/shop">Browse the shop</Link>
+            </>
+          )}
+        </p>
+      )}
+      {active && index && !results.length && !offer && (
+        <p className="guide-finder-shop">
+          Not finding it? <Link to="/visit">Ask the shop</Link>
+        </p>
+      )}
       {active && results.length > 0 && (
         <ul className="guide-finder-results">
-          {results.map(({ path, title, section }) => (
+          {results.map(({ path, card, section }) => (
             <li key={path}>
-              <Link to={path === '/guides' ? '#guide-topics' : path}>
-                <strong>{section || title}</strong>
-                {section && <span>{title}</span>}
+              <Link to={path}>
+                <strong>{card.title}</strong>
+                <span>{section || card.line}</span>
               </Link>
             </li>
           ))}
