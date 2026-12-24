@@ -108,7 +108,7 @@ export const liveTunerGuide = {
         'Nothing shows: the browser may not have microphone permission. Allow the microphone for this site and start again.',
         'The note keeps changing: the microphone hears more than one sound. Go somewhere quieter, move the device closer and play one string at normal strength.',
         'Very low notes on a bass or cello: let the note ring and bring the device close. If it still wanders, switch to Chromatic and play the harmonic at the twelfth fret or the middle of the string. It is the same note one octave higher.',
-        'No sound from the reference note: check your media volume and Bluetooth output, then try “Can’t hear the reference?” under the string buttons.',
+        'No sound from the reference note: check your media volume and Bluetooth output, then try “Can’t hear the reference?” at the bottom of the tuner.',
       ],
     },
     {
@@ -204,7 +204,7 @@ export const guitarTuningGuide = {
       title: '3. Tune each string with the tuner',
       steps: [
         'Sit somewhere quiet with your phone or laptop close to the guitar.',
-        'In the tuner above, tap Low E, then tap Hear E2. The note plays until you start the microphone.',
+        'In the tuner above, tap Low E. The note plays until you start the microphone.',
         'Tap Start live tuner and allow the microphone.',
         'Pluck the open sixth string once, at normal strength. Rest your palm on the other strings.',
         'Read the message. Flat: tighten. Sharp: loosen below the note, then tighten up to it.',
@@ -329,7 +329,7 @@ export const bassTuningGuide = {
       title: '3. Tune each string with the tuner',
       steps: [
         'Work in a quiet room. An unplugged electric bass is soft, so bring the device close or play through your amp at low volume.',
-        'In the tuner above, choose four or five strings. Tap the lowest string, then tap Hear. The note plays until you start the microphone. Headphones help with low notes.',
+        'In the tuner above, choose four or five strings and tap the lowest string. The note plays until you start the microphone. Headphones help with low notes.',
         'Tap Start live tuner and allow the microphone.',
         'Pluck the open string with a fingertip, where the neck meets the body. Mute the other strings with your other hand.',
         'Wait a moment. A bass note starts a little sharp and then settles. Read the steady part.',
@@ -419,7 +419,7 @@ export const ukuleleTuningGuide = {
     presets: ['ukulele', 'chromatic'],
     heading: 'Tune your ukulele here',
     intro:
-      'Tap C to hear the note. Then tap Start live tuner, pluck that string and turn its peg until the dial turns green.',
+      'The C string is selected. Tap Hear to listen to it. Then tap Start live tuner, pluck that string and turn its peg until the dial turns green.',
   },
   action: { label: 'Open the ukulele tuner on its own page', path: '/tuner/ukulele' },
   sections: [
@@ -459,7 +459,7 @@ export const ukuleleTuningGuide = {
     {
       title: '3. Tune each string with the tuner',
       steps: [
-        'In the tuner above, C is already selected. Tap Hear C4 and listen, then stop the sound.',
+        'In the tuner above, C is already selected. Tap Hear C4 and listen.',
         'Tap Start live tuner and allow the microphone.',
         'Pluck the open third string with your thumb. Touch the other strings lightly to keep them quiet.',
         'Turn the peg until the tuner reads C4 and the dial turns green.',

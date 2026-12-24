@@ -188,7 +188,7 @@ export default function InstrumentTuner({
                     ? 'Choose another string to change the pitch.'
                     : listening || requesting
                       ? 'Choose a string to set the microphone target.'
-                      : 'The reference tone plays until you stop it.'}
+                      : 'The reference tone plays until you stop it or start the microphone.'}
                 </p>
               </div>
               {!listening && !requesting && (
