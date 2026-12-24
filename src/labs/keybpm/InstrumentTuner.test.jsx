@@ -101,3 +101,33 @@ it('measures one confirmed reference and microphone start per visit and skips fa
     mic.mockRestore();
   }
 });
+
+it('embeds in an article with its own heading, a short tuning list and no scale panel', () => {
+  render(
+    <MemoryRouter>
+      <InstrumentTuner
+        initialPreset="bass"
+        embed={{
+          string: 1,
+          heading: 'Tune your bass here',
+          intro: 'Tap a string to hear its note.',
+          presets: ['bass', 'bass-five', 'chromatic'],
+        }}
+      />
+    </MemoryRouter>
+  );
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Tune your bass here' })
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+  expect(screen.getByText('Tap a string to hear its note.')).toBeInTheDocument();
+  const tuning = screen.getByLabelText('Tuning');
+  expect(tuning).toHaveValue('bass');
+  expect(within(tuning).getAllByRole('option')).toHaveLength(3);
+  expect(screen.getByText(/TARGET A1/)).toBeInTheDocument();
+  expect(screen.queryByLabelText('Scale root')).not.toBeInTheDocument();
+  fireEvent.change(tuning, { target: { value: 'bass-five' } });
+  expect(
+    within(screen.getByRole('group', { name: 'Choose a string' })).getAllByRole('button')
+  ).toHaveLength(5);
+});

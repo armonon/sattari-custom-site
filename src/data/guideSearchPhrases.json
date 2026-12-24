@@ -3137,9 +3137,9 @@
     "how to tune a guitar",
     "guitar open tunings for slide and blues",
     "how to tune a guitar to DADGAD",
-    "tune a guitar with harmonics",
     "half step down guitar tuning notes",
-    "how to tune a twelve string guitar"
+    "how to turn guitar tuning keys safely",
+    "which way to turn a guitar tuning peg"
   ],
   "/guides/how-to-tune-a-bass-guitar": [
     "how to tune a bass guitar",
@@ -3158,16 +3158,15 @@
   "/guides/how-to-tune-a-violin": [
     "how to tune a violin",
     "fiddle cross tunings",
-    "tune a violin in fifths by ear",
     "Arabic violin tuning",
     "violin fine tuners or pegs for tuning",
-    "baroque violin pitch 415 on a tuner"
+    "how to turn a violin peg without breaking a string",
+    "violin peg keeps slipping while tuning"
   ],
   "/guides/how-to-tune-a-viola": [
     "how to tune a viola",
     "viola C string tuning",
-    "tune a viola in fifths with a piano",
-    "five string viola tuning"
+    "how to turn a viola peg safely"
   ],
   "/guides/how-to-tune-a-cello": [
     "how to tune a cello",
@@ -3187,6 +3186,7 @@
     "Arabic oud tuning C F A D G C",
     "Turkish oud tuning notes",
     "tune oud unison pairs by ear",
-    "Iraqi oud tuning high F"
+    "Iraqi oud tuning high F",
+    "how to turn oud pegs safely"
   ]
 }

@@ -598,3 +598,106 @@ html[data-theme='night'] .resource-label {
 .resource-table th[scope='row'] {
   min-width: 9em;
 }
+
+/* The live tuner inside a tuning guide. */
+.guide-tuner.alab-page {
+  min-height: 0;
+  margin: 28px 0 8px;
+  padding: 0;
+  border-radius: 18px;
+  background: transparent;
+}
+.resource-page .guide-tuner :is(p, li) {
+  max-width: none;
+}
+
+/* Two photographs of the same step, side by side where there is room. */
+.guide-photo-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 6px 24px;
+  align-items: start;
+}
+.guide-photo-row .guide-step-photo img {
+  max-height: 340px;
+}
+
+.guide-tuner.alab-page {
+  max-width: 760px;
+}
+.resource-page .guide-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--resource-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.resource-page .guide-source {
+  font-size: 15px;
+}
+.resource-page .guide-source a,
+.resource-article .resource-section > p > a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide-figure {
+  margin: 18px 0 26px;
+  max-width: 520px;
+}
+.guide-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.guide-figure figcaption {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--resource-muted);
+}
+/* Photographs of one step share a height so their captions line up. */
+.guide-photo-row .guide-step-photo img {
+  width: 100%;
+  height: 320px;
+  max-height: none;
+  object-fit: contain;
+  background: color-mix(in srgb, var(--resource-line) 55%, transparent);
+  border-radius: 10px;
+}
+@media (max-width: 600px) {
+  .guide-step-photo img {
+    max-height: 320px;
+  }
+}
+
+.resource-contents + .resource-article > .resource-section:first-child {
+  border-top: 0;
+}
+.guide-step-photo img {
+  border-radius: 10px;
+}
+/* In an article the tuner reads top to bottom in the order the steps use it:
+   choose a string, hear it, then the dial and the microphone button. */
+.guide-tuner .instrument-console > .instrument-setup {
+  display: contents;
+}
+.guide-tuner .instrument-console .instrument-dial {
+  width: min(100%, 320px);
+}
+.guide-tuner .instrument-setup > [role='group'] {
+  order: -3;
+  width: min(100%, 680px);
+}
+.guide-tuner .instrument-setup > .instrument-reference,
+.guide-tuner .instrument-setup > .instrument-chromatic {
+  order: -2;
+}
+.guide-tuner .instrument-setup > .instrument-chromatic {
+  max-width: 560px;
+  font-size: 1rem;
+  color: var(--tuner-phosphor, inherit);
+}
