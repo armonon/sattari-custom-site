@@ -208,7 +208,7 @@ export function KeyPage() {
       </section>
       <nav className="resource-related" aria-label="Related pages">
         <h2>Keep exploring</h2>
-        <Link to="/studio/keybpm#scales">
+        <Link to="/tuner#scales">
           Play and practice this scale <ArrowRight size={18} aria-hidden="true" />
         </Link>
         <Link to="/tuner/guitar">

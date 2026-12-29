@@ -9,10 +9,10 @@ export const LAB_TOOLS = [
   },
   {
     id: 'keybpm',
-    name: 'Tuner & Key',
+    name: 'Song Key & BPM',
     path: '/studio/keybpm',
-    seoTitle: 'Online Music Tuner, Song Key Detector & BPM Finder',
-    blurb: 'Tune an instrument, practice scales, or find the key and tempo of a song.',
+    seoTitle: 'Song Key Detector, Camelot Code & BPM Finder',
+    blurb: 'Find the key and tempo of a recording, then practice it in the live tuner.',
     stage: 'Beta',
   },
   {

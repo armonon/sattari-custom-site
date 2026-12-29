@@ -16,7 +16,7 @@ export default function InstrumentTunerPage({ instrument }) {
   if (!page) return <NotFoundPage />;
   const initialPreset = page.presets.includes(preset) ? preset : page.slug;
   const url = absoluteUrl(page.path);
-  const hub = '/studio/keybpm';
+  const hub = '/tuner';
   const label = `${page.name} tuner`;
   return (
     <div className="alab-page instrument-tuner-page">
@@ -24,7 +24,7 @@ export default function InstrumentTunerPage({ instrument }) {
       <StructuredData
         data={breadcrumbSchema([
           { name: 'Sattari Music', path: '/' },
-          { name: 'Music tuner and song key detector', path: hub },
+          { name: 'Live instrument tuner', path: hub },
           { name: label, path: page.path },
         ])}
       />
@@ -46,7 +46,7 @@ export default function InstrumentTunerPage({ instrument }) {
           <Link to={hub}>
             <ArrowLeft size={16} aria-hidden="true" /> All instrument tuners
           </Link>
-          <Link to={hub + '#song-key'}>
+          <Link to="/studio/keybpm">
             Song key and BPM finder <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </nav>

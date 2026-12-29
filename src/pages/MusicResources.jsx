@@ -31,7 +31,7 @@ const guidePath = (guide) => `/guides/${guide.slug}`;
 const sectionId = (index) => `guide-section-${index + 1}`;
 function labelFor(path) {
   const resourceLabels = {
-    '/studio/keybpm#live-tuner': 'Open the live instrument tuner',
+    '/tuner': 'Open the live instrument tuner',
     '/keys': 'Notes and chords for all 24 keys',
     '/bpm': 'Tempo reference: every BPM',
     '/guitar-strings-woodland-hills': 'Guitar strings in Woodland Hills',
@@ -179,7 +179,7 @@ export function GuideIndex() {
       </p>
       <div className="guide-start">
         <GuideFinder />
-        <Link className="resource-action" to="/studio/keybpm#live-tuner">
+        <Link className="resource-action" to="/tuner">
           Open the free tuner <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>

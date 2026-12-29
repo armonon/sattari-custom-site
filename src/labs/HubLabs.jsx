@@ -14,6 +14,13 @@ const HUB_LABS = [
     detail: blurb,
     stage,
   })),
+  {
+    id: 'live-tuner',
+    name: 'Live instrument tuner',
+    path: '/tuner',
+    detail: 'Tune by microphone or ear, hear open strings and practice scales.',
+    stage: 'Beta',
+  },
   ...LAB_APPS,
 ];
 

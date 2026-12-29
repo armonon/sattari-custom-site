@@ -107,9 +107,10 @@ it('opens the linked guide section on entry and scrolls up when choosing a song'
 
 it('opens the chord library and updates an accessible fingering diagram', async () => {
   await renderPage();
-  expect(
-    screen.getByRole('link', { name: 'Tune your instrument and find song key' })
-  ).toHaveAttribute('href', '/studio/keybpm#live-tuner');
+  expect(screen.getByRole('link', { name: 'Tune your instrument' })).toHaveAttribute(
+    'href',
+    '/tuner'
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Learn Night shift' }));
   fireEvent.click(screen.getByRole('button', { name: 'Explore & edit the full practice sheet' }));
   fireEvent.click(screen.getByRole('button', { name: 'Chord library', exact: true }));

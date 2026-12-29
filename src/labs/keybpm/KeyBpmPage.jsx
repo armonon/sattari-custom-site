@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { KeyBpmMeter } from './KeyBpmHero';
 import { circlePosition, keyLabel } from './keyTheory';
 import {
   AudioLines,
-  Disc3,
   Download,
   FolderOpen,
   Layers,
@@ -18,8 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import KeyReadout from './KeyReadout';
-import InstrumentTuner from './InstrumentTuner';
-import { instrumentTunerPages } from '../../data/instrumentTunerPages';
+import { useHydrating } from '../../pages/useHydratedSearchParams';
 import { StructuredData } from '../../utils/seo';
 import AudioLabShell from '../audio/AudioLabShell';
 import { formatTime, LabDrop } from '../audio/AudioLabParts';
@@ -283,6 +281,13 @@ function CorrectionEditor({ row, onChange, onClose }) {
 }
 
 export default function KeyBpmPage() {
+  const { hash } = useLocation();
+  if (!useHydrating() && (hash === '#live-tuner' || hash === '#scales'))
+    return <Navigate replace to={'/tuner' + hash} />;
+  return <SongAnalyzer />;
+}
+
+function SongAnalyzer() {
   const navigate = useNavigate();
   const [rows, setRows] = useState([]);
   const [errors, setErrors] = useState([]);
@@ -674,11 +679,11 @@ export default function KeyBpmPage() {
   return (
     <AudioLabShell
       tool="keybpm"
-      title="Music Tuner & Song Key Detector"
+      title="Song Key & BPM Finder"
       badge="Beta"
       eyebrow="Sattari Music"
-      summary="Tune one note by ear or microphone, or practice a scale. For a whole song, add a recording to find its musical key and tempo."
-      description="Tune by ear or microphone with a free chromatic tuner and instrument presets. Find a song’s key, Camelot code and tempo in BPM from an audio file on your device."
+      summary="Add a recording to find its key, Camelot code and tempo. Your audio stays on this device."
+      description="Find the musical key, Camelot code and BPM of a song in your browser. Compare alternative keys, correct tempo and export your results without uploading audio."
       limits={LIMITS}
       limitsTitle="What the estimates can and cannot tell you"
       related={{ path: '/stem-separator', label: 'Stem Separator' }}
@@ -688,44 +693,22 @@ export default function KeyBpmPage() {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
           '@id': 'https://sattarimusic.com/studio/keybpm#application',
-          name: 'Sattari Music Tuner & Song Key Detector',
+          name: 'Sattari Song Key & BPM Finder',
           url: 'https://sattarimusic.com/studio/keybpm',
           applicationCategory: 'MusicApplication',
           operatingSystem: 'Web browser',
           isAccessibleForFree: true,
-          featureList: [
-            'Live chromatic tuner for single notes',
-            'Continuous open-string reference tones with adjustable concert pitch',
-            'Guitar, bass, violin, viola, cello and ukulele presets',
-            'Major, minor, pentatonic, blues, Dorian and Mixolydian scales',
-            'Recorded song key, Camelot and BPM estimates',
-            'Local audio processing',
-          ],
+          featureList: ['Recorded song key, Camelot and BPM estimates', 'Local audio processing'],
         }}
       />
       <div className="alab-workspace">
-        <InstrumentTuner
-          songKey={focusRow ? effectiveValues(focusRow.result, focusRow.user).key : null}
-          onBeforeListen={stopAudition}
-        />
-        <nav className="kb-section-nav" aria-label="Tuner and key detector sections">
-          <a href="#live-tuner">
-            <AudioLines size={16} aria-hidden="true" /> Live tuner
-          </a>
-          <a href="#scales">
-            <Piano size={16} aria-hidden="true" /> Scales
-          </a>
-          <a href="#song-key">
-            <Disc3 size={16} aria-hidden="true" /> Song key &amp; BPM
-          </a>
-        </nav>
-        <nav className="kb-instrument-guides" aria-label="Instrument tuning guides">
-          <span>Instrument tuning guides</span>
-          {instrumentTunerPages.map(({ slug, path, name }) => (
-            <Link to={path} key={slug}>
-              {name} tuner
-            </Link>
-          ))}
+        <nav className="kb-section-nav" aria-label="Music tools">
+          <Link to="/tuner" state={{ songKey: shown?.key }}>
+            <AudioLines size={16} aria-hidden="true" /> Live instrument tuner
+          </Link>
+          <Link to="/tuner#scales" state={{ songKey: shown?.key }}>
+            <Piano size={16} aria-hidden="true" /> {shown?.key ? 'Practice ' + shown.key : 'Scales'}
+          </Link>
         </nav>
         {received && <HandoffNotice handoff={received} destination="Key & BPM" />}
         <LabDrop

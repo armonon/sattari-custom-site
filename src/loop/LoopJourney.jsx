@@ -109,13 +109,9 @@ function JourneyHeader({ stage, onBack }) {
             <span>Guides</span>
           </Link>
         )}
-        <Link
-          className="lj-tool-link"
-          to="/studio/keybpm#live-tuner"
-          aria-label="Tune your instrument and find song key"
-        >
+        <Link className="lj-tool-link" to="/tuner" aria-label="Tune your instrument">
           <SlidersHorizontal size={16} />
-          <span>Tuner & key</span>
+          <span>Live tuner</span>
         </Link>
       </div>
     </header>

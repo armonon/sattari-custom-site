@@ -99,6 +99,7 @@ export class SattariAutoKey {
     this.imaginary = new Float32Array(SIZE);
     this.spectrum = new Float32Array(BINS);
     this.pcp = new Float64Array(12);
+    this.peakFrames = new Uint32Array(12);
   }
 
   boundary(count) {
@@ -173,6 +174,15 @@ export class SattariAutoKey {
     peaks.sort((a, b) => b.magnitude - a.magnitude || a.frequency - b.frequency);
     peaks.length = Math.min(60, peaks.length);
 
+    // Count recurring observed pitches separately from the subharmonics used
+    // to score keys. A single tone can light up several bins in the scored PCP.
+    let observed = 0;
+    for (const { magnitude, frequency } of peaks) {
+      if (magnitude < peaks[0].magnitude * 0.1) break;
+      observed |= 1 << wrap(Math.round(12 * Math.log2(frequency / 440)));
+    }
+    for (let i = 0; i < 12; i++) if (observed & (1 << i)) this.peakFrames[i]++;
+
     const envelope = new Float64Array(43);
     for (let point = 0; point < 43; point++) {
       const frequency = point * 100;
@@ -226,7 +236,8 @@ export class SattariAutoKey {
       chroma[i] = peak > 1e-30 ? chroma[i] / peak : 0;
       if (chroma[i] < 0.2) chroma[i] = 0;
     }
-    return { ...decide(chroma), chroma, frames: this.frames };
+    const recurringPitches = this.peakFrames.filter((frames) => frames >= 3).length;
+    return { ...decide(chroma), chroma, frames: this.frames, recurringPitches };
   }
 }
 

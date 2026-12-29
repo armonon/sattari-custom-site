@@ -138,7 +138,7 @@ const practiceGuides = [
     image: '/images/guides/standard-guitar-tuning.jpg',
     imageAlt:
       'Standard guitar tuning from the thickest string: E2 82.41 Hz, A2 110 Hz, D3 146.83 Hz, G3 196 Hz, B3 246.94 Hz, E4 329.63 Hz',
-    action: { label: 'Open the live instrument tuner', path: '/studio/keybpm#live-tuner' },
+    action: { label: 'Open the live instrument tuner', path: '/tuner' },
     sections: [
       {
         title: 'What in tune means',

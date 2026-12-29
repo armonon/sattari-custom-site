@@ -151,8 +151,19 @@ export function analyzeStemAudio(left, right, rate, { stem = 'song', channels = 
   const notes = tonal
     ? ranked.filter(({ weight }) => weight >= Math.max(0.075, ranked[0].weight * 0.2)).slice(0, 5)
     : [];
-  const keyResult =
-    tonal && notes.length >= 3 && ranked[0].weight < 0.7 && autoKey?.valid ? autoKey : null;
+  // The note list samples at most three excerpts. For a song, use Auto Pitch's
+  // gated whole-track pitch classes even when the excerpts miss the harmony.
+  // Require three classes and some tonal contrast to reject bare notes and noise.
+  const classes = autoKey?.chroma.filter((weight) => weight > 0) ?? [];
+  // The strongest class is normalized to 1. Require it to exceed the mean by 20%.
+  const meanWeight = classes.reduce((sum, weight) => sum + weight, 0) / 12;
+  const songHarmony =
+    stem === 'song' &&
+    autoKey?.recurringPitches >= 3 &&
+    classes.length >= 3 &&
+    meanWeight * 1.2 < 1;
+  const excerptHarmony = tonal && notes.length >= 3 && ranked[0].weight < 0.7;
+  const keyResult = autoKey?.valid && (songHarmony || excerptHarmony) ? autoKey : null;
   const bpm = tempos.length ? median(tempos.map((tempo) => tempo.bpm)) : null;
   const consistentTempo =
     bpm !== null && tempos.every((tempo) => Math.abs(tempo.bpm - bpm) / bpm < 0.08);

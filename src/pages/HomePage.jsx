@@ -131,9 +131,9 @@ const tools = [
     color: '#b9e3c3',
   },
   {
-    name: 'Tuner & Key',
+    name: 'Song Key & BPM',
     category: 'Understand a song',
-    detail: 'Tune guitar, bass or violin, practice scales, and find song key and BPM.',
+    detail: 'Find a recording’s key, Camelot code and tempo.',
     path: '/studio/keybpm',
     reference: '/tools/key-bpm',
     image: '/images/tools/key-bpm.jpg',
@@ -313,7 +313,7 @@ export default function HomePage() {
                 <Link to="/violin-strings-woodland-hills">Violin strings</Link>
                 <Link to="/services/guitar-restringing-woodland-hills">Guitar restringing</Link>
                 <Link to="/services/violin-restringing-woodland-hills">Violin restringing</Link>
-                <Link to="/studio/keybpm#live-tuner">Tune your instrument</Link>
+                <Link to="/tuner">Tune your instrument</Link>
               </nav>
             </section>
           </div>
@@ -468,8 +468,8 @@ export default function HomePage() {
             {/* Plain links keep Learn and Studio reachable from the homepage
                 (scripts/check-seo.mjs requires them) while only two tools are featured. */}
             <p className="home-hub-more">
-              Also in the Hub: <Link to="/learn">Learn guitar</Link> and{' '}
-              <Link to="/studio">Sattari Studio</Link>.
+              Also in the Hub: <Link to="/tuner">Live instrument tuner</Link>,{' '}
+              <Link to="/learn">Learn guitar</Link> and <Link to="/studio">Sattari Studio</Link>.
             </p>
           </div>
         </section>

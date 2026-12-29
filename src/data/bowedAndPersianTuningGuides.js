@@ -2,7 +2,7 @@
 // Tool claims here must match src/labs/keybpm/InstrumentTuner.jsx and instrumentTheory.js.
 import { tuningPhoto } from './tuningPhotos.js';
 
-const liveTuner = '/studio/keybpm#live-tuner';
+const liveTuner = '/tuner';
 const images = '/images/guides/tuning/';
 
 export const violinTuningGuide = {

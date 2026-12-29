@@ -20,6 +20,7 @@ import './instrumentTuner.css';
 export default function InstrumentTuner({
   songKey,
   onBeforeListen = () => {},
+  standalone = false,
   instrumentPage,
   initialPreset,
   // Inside an article: a heading and intro for that page, no scale panel.
@@ -32,7 +33,7 @@ export default function InstrumentTuner({
   const [root, setRoot] = useState(instrumentPage?.root ?? 'C');
   const [scale, setScale] = useState('major');
   const [octave, setOctave] = useState(instrumentPage?.octave ?? 3);
-  const Heading = instrumentPage ? 'h1' : 'h2';
+  const Heading = standalone || instrumentPage ? 'h1' : 'h2';
   const profile = INSTRUMENTS[instrument];
   const targetMidi = profile.notes[target];
   const {

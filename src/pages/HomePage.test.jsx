@@ -26,11 +26,11 @@ it('layers the transparent instrument artwork over the dynamic hero background',
   );
 });
 
-it('features only the Stem Separator and Tuner & Key in the homepage Hub', () => {
+it('features only the Stem Separator and Song Key & BPM in the homepage Hub', () => {
   renderHome();
   expect(screen.queryByRole('link', { name: 'Open Sattari Studio' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Open Sattari Learn' })).toBeNull();
-  expect(screen.getByRole('link', { name: 'Open Sattari Tuner & Key' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Open Sattari Song Key & BPM' })).toHaveAttribute(
     'href',
     '/studio/keybpm'
   );
@@ -87,7 +87,7 @@ it('omits the listening desk, extra promotions, development row and listening sh
 
 it('links the current Key & BPM tool to its matching reference page', () => {
   renderHome();
-  expect(screen.getByRole('link', { name: 'Open Sattari Tuner & Key' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Open Sattari Song Key & BPM' })).toHaveAttribute(
     'href',
     '/studio/keybpm'
   );

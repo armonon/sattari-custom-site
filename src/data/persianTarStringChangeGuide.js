@@ -185,7 +185,7 @@ export const persianTarStringChangeGuide = {
         'Release the neighboring strings and pluck the course together. For a unison pair, listen for a pulsing or wavering sound that slows as the two approach the same pitch. Check the loop, windings and bridge once more. Play for a few minutes, then recheck each open string. If the wire keeps slipping or breaks twice at the same contact point, save the broken end and have the fitting checked.',
       ],
       sourceUrl: courses.url,
-      link: { label: 'Open the live chromatic tuner', path: '/studio/keybpm#live-tuner' },
+      link: { label: 'Open the live chromatic tuner', path: '/tuner' },
       photos: [
         {
           src: images + '/nut-and-strings.webp',

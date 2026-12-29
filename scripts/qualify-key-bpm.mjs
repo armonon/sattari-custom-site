@@ -333,6 +333,18 @@ try {
     await page.screenshot({ path: resolve(out, `${engine}-${width}.png`), fullPage: true });
   }
   report.checks.push({ name: '1440/768/390 CSS widths; not physical devices', pass: true });
+  assert.equal(await page.locator('#live-tuner').count(), 0);
+  await page.locator('a[href="/tuner"]').first().click();
+  await page.getByRole('button', { name: 'Start live tuner' }).waitFor();
+  assert.equal(new URL(page.url()).pathname, '/tuner');
+  assert.equal(await page.locator('#song-key').count(), 0);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  for (const hash of ['#live-tuner', '#scales']) {
+    await page.goto(base + '/studio/keybpm' + hash);
+    await page.waitForURL(base + '/tuner' + hash);
+    await page.locator(hash).waitFor();
+  }
+  report.checks.push({ name: 'Separate live tuner, song analyzer and old bookmarks', pass: true });
   assert.equal(report.errors.length, 0);
   report.pass = true;
 } catch (error) {

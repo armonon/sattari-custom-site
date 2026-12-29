@@ -7,6 +7,10 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+.live-tuner-shell {
+  padding-top: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
 .kb-section-nav {
   display: flex;
   flex-wrap: wrap;

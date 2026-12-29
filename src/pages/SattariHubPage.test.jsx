@@ -64,7 +64,8 @@ it('lists the Studio alpha labs', () => {
   );
   for (const [name, route, stage] of [
     ['Split', '/studio/split', 'Alpha'],
-    ['Tuner & Key', '/studio/keybpm', 'Beta'],
+    ['Live instrument tuner', '/tuner', 'Beta'],
+    ['Song Key & BPM', '/studio/keybpm', 'Beta'],
     ['Vox', '/studio/vox', 'Alpha'],
   ]) {
     expect(screen.getByRole('link', { name: new RegExp(`^${stage}\\s*${name}`) })).toHaveAttribute(

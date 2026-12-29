@@ -41,11 +41,16 @@ for (const url of urls) {
   const dom = new JSDOM(await readFile(file, 'utf8'), { url });
   const doc = dom.window.document;
   if (path === '/studio/keybpm') {
+    assert.ok(doc.getElementById('song-key') && !doc.getElementById('live-tuner'));
+    assert.ok(doc.querySelector('a[href="/tuner"]') && urls.includes(origin + '/tuner'));
+  }
+  if (path === '/tuner') {
+    assert.ok(!doc.getElementById('song-key') && doc.querySelector('a[href="/studio/keybpm"]'));
     for (const tunerPath of Object.keys(tunerPresets)) {
       assert.ok(urls.includes(origin + tunerPath), `Missing tuner sitemap URL: ${tunerPath}`);
       assert.ok(doc.querySelector(`a[href="${tunerPath}"]`), `Missing hub link to ${tunerPath}`);
     }
-    for (const id of ['live-tuner', 'scales', 'song-key']) {
+    for (const id of ['live-tuner', 'scales']) {
       assert.ok(doc.getElementById(id), `Missing tuner destination #${id}`);
     }
   }

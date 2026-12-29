@@ -159,7 +159,7 @@ Sattari plugin suite. This replaces the site's generic key-profile estimator
 only in Stem Separator; Studio and Learn are unchanged.
 
 Source: `sattari-plugins-main/core/include/sattari_audio_core/SattariSongKeyEstimator.h`.
-Source SHA-256: `3a5077177165801c619790a498b3d39db7cd2ae0c447ff5fd02793e20af6d0bf`.
+Source SHA-256: `6461fbad14d57dbdaef1ff84ca16f73825796882b56e5a749d470dbcb244be96`.
 The native caller is `plugins/auto-pitch/src/PluginProcessor.cpp`:
 `startSongSourceAnalysis` finalises the file scan, and `updateAutoKey` prioritises
 the file verdict with a margin of at least 0.10.
@@ -175,8 +175,12 @@ section timelines, tuning, chords or the native cross-plugin correction bus.
 Website adapters retain the existing quiet/short/percussion and sparse-harmony
 guards, antiphase-safe stereo downmix, and failure isolation. Key scoring scans
 the entire decoded file with bounded scratch space. The separate prominent-note
-summary, tonal-evidence guards and tempo continue sampling up to three 20-second
-windows. AutoKey's subharmonic hypotheses are not presented as played notes.
+summary and tempo sample up to three 20-second windows. Songs can also qualify
+from the complete AutoKey profile when excerpts miss the harmony. At least three
+classes must survive gating and the strongest must exceed the mean by 20%.
+Three observed pitch classes must each recur in at least three frames within
+20 dB of the leading peak, before harmonic contributions are added.
+Individual stems still require excerpt evidence. AutoKey's subharmonic hypotheses are not presented as played notes.
 No new model download, audio upload or API key is needed.
 
 The UI and JSON identify `keyEngine: sattari-autokey`, engine version 1, full

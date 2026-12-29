@@ -221,7 +221,7 @@ export const oudStringChangeGuide = {
       sourceUrl: aquila.url,
       link: {
         label: 'Open the live tuner and choose Chromatic for oud',
-        path: '/studio/keybpm#live-tuner',
+        path: '/tuner',
       },
       photos: [
         {
@@ -241,7 +241,7 @@ export const oudStringChangeGuide = {
   ],
   sources: [navid, bridge, aquila, sala],
   related: [
-    '/studio/keybpm#live-tuner',
+    '/tuner',
     '/guides/how-to-change-setar-strings',
     '/guides/how-to-change-persian-tar-strings',
   ],

@@ -2002,7 +2002,7 @@ export default function LocalSeoPage({ pageKey }: LocalSeoPageProps) {
                 <Link to="/tuner/violin">violin tuner</Link>.
               </>
             )}{' '}
-            You can also <Link to="/studio/keybpm#scales">practice scales</Link> or{' '}
+            You can also <Link to="/tuner#scales">practice scales</Link> or{' '}
             <Link to="/studio/keybpm#song-key">find a song’s key and tempo</Link>.
           </p>
         </aside>

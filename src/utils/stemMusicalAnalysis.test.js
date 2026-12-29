@@ -93,6 +93,27 @@ describe('bounded musical analysis', () => {
     expect(result.key).toBeNull();
     expect(result.prominentNotes).toContain('A');
   });
+  it('finds song harmony outside all three note-summary windows', () => {
+    const samples = new Float32Array(rate * 100);
+    samples.set(chord(), rate * 25);
+    const result = analyzeStemAudio(samples, samples, rate);
+    expect(result).toMatchObject({
+      prominentNotes: [],
+      key: 'C major',
+      keyEngine: 'sattari-autokey',
+      keyAnalyzedSeconds: 100,
+    });
+    expect(result.keyAlternative).toBeTruthy();
+  });
+  it.each([[220], [220, 330]])(
+    'withholds a song key for sparse exercises starting at %i Hz',
+    (...tones) => {
+      const samples = Float32Array.from({ length: rate * 4 }, (_, i) =>
+        tones.reduce((sum, hz) => sum + 0.2 * Math.sin((2 * Math.PI * hz * i) / rate), 0)
+      );
+      expect(analyzeStemAudio(samples, samples, rate).key).toBeNull();
+    }
+  );
   it('spreads bounded excerpts across long tracks and measures the entire signal', () => {
     expect(musicalAnalysisWindows(600)).toEqual([
       { start: 0, end: 20 },

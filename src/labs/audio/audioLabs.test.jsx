@@ -20,8 +20,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe.each([
   ['Split', 'Split', SplitPage, /Split into stems|Add a song/, /bleed between stems/, 'Alpha'],
   [
-    'Tuner & Key',
-    'Music Tuner & Song Key Detector',
+    'Song Key & BPM',
+    'Song Key & BPM Finder',
     KeyBpmPage,
     /Add tracks/,
     /half or double time/,

@@ -217,7 +217,7 @@ export const setarStringChangeGuide = {
             'Pick lightly near the neck joint so you can hear one clear note. For an open-string check, keep the fretting hand clear of the string.',
         },
       ],
-      link: { label: 'Open the live chromatic tuner', path: '/studio/keybpm#live-tuner' },
+      link: { label: 'Open the live chromatic tuner', path: '/tuner' },
     },
   ],
   sources: [

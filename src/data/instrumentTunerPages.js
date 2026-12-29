@@ -124,7 +124,7 @@ const instruments = [
       ['How to tune a cello with fine tuners and harmonics', '/guides/how-to-tune-a-cello'],
       ['Change one cello string, step by step', '/guides/how-to-change-a-cello-string'],
       ['Compare viola tuning', '/tuner/viola'],
-      ['Explore all instrument tunings', '/studio/keybpm#live-tuner'],
+      ['Explore all instrument tunings', '/tuner'],
     ],
   },
   {
@@ -181,7 +181,7 @@ const instruments = [
     links: [
       ['How to tune a high-G, low-G or baritone ukulele', '/guides/how-to-tune-a-ukulele'],
       ['How to restring a ukulele', '/guides/how-to-change-ukulele-strings'],
-      ['Explore all tunings and scales', '/studio/keybpm#live-tuner'],
+      ['Explore all tunings and scales', '/tuner'],
       ['Explore Sattari music tools', '/hub'],
     ],
   },

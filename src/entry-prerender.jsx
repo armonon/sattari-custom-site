@@ -40,6 +40,7 @@ export function getPrerenderRoutes(inventory) {
     ['/stem-separator', 'src/pages/StemSeparatorPage.jsx'],
     // Wave-2 music tools (alpha label on the page, indexable like any tool).
     ['/studio/split', 'src/labs/split/SplitPage.jsx'],
+    ['/tuner', 'src/labs/keybpm/LiveTunerPage.jsx'],
     ['/studio/keybpm', 'src/labs/keybpm/KeyBpmPage.jsx'],
     ...instrumentTunerPages.map(({ path }) => [path, 'src/pages/InstrumentTunerPage.jsx']),
     ['/studio/vox', 'src/labs/vox/VoxPage.jsx'],

@@ -31,6 +31,7 @@ import {
   StemSeparatorPage,
   SplitPage,
   KeyBpmPage,
+  LiveTunerPage,
   InstrumentTunerPage,
   VoxPage,
   LyricPage,
@@ -139,6 +140,7 @@ const ROUTES: RouteDefinition[] = [
   // Studio alpha labs: Split, Key & BPM, Vox (src/labs).
   { path: '/studio/split', page: SplitPage },
   { path: '/studio/keybpm', page: KeyBpmPage },
+  { path: '/tuner', page: LiveTunerPage },
   { path: '/tuner/:instrument', page: InstrumentTunerPage },
   { path: '/studio/vox', page: VoxPage },
   // Wave-3 alpha tools.
@@ -203,6 +205,7 @@ const App: FC = () => {
   // Alpha lab tools: /studio/<lab> (Split, Key & BPM, Vox, Canvas, Pocket) and /press.
   const isLabPage =
     pagePath.startsWith('/studio/') ||
+    pagePath === '/tuner' ||
     pagePath.startsWith('/tuner/') ||
     LAB_PATHS.includes(pagePath);
   const isAudioWorkspace =
