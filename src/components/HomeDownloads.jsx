@@ -14,6 +14,26 @@ const PLUGINS = [
     facts: ['0.8.1', '123 MB', 'macOS 11+'],
   },
   {
+    name: 'Sattari Sound',
+    line: 'A singing bowl and two gongs, struck, sung or played from your keyboard.',
+    image: 'sattari-sound',
+    height: 1024,
+    alt: 'Sattari Sound plugin window with a large bronze gong and its sound controls',
+    file: `${STORE}/downloads/mac/sattari-sound-0.8.0-installer.dmg`,
+    page: `${STORE}/music/sattari-sound/`,
+    facts: ['0.8.0', '47 MB', 'macOS 11+'],
+  },
+  {
+    name: 'RetroVox',
+    line: 'Type a line, pick a voice, and give each word its own note.',
+    image: 'retrovox',
+    height: 830,
+    alt: 'RetroVox plugin window with rows of voices, a text box and a pink Talk button',
+    file: 'https://retrovox-thecreatingco.netlify.app/RetroVox-WIP-0.8.0.pkg',
+    page: 'https://retrovox-thecreatingco.netlify.app/',
+    facts: ['0.8.0 test build', '196 MB', 'macOS 11+'],
+  },
+  {
     name: 'Sound Bowl',
     line: 'Strike it, sing it, or set it moving with the built-in sequencer.',
     image: 'sound-bowl',
@@ -76,7 +96,7 @@ export default function HomeDownloads() {
               <img
                 src={`/images/plugins/${image}.webp`}
                 alt={alt}
-                width={image === 'sub-conjurer' ? 1050 : 1200}
+                width={image === 'sub-conjurer' ? 1050 : image === 'retrovox' ? 900 : 1200}
                 height={height}
                 loading="lazy"
                 decoding="async"
@@ -103,8 +123,9 @@ export default function HomeDownloads() {
           ))}
         </ul>
         <p className="home-plugins-note">
-          Audio Unit and VST3, for Apple silicon and Intel. Signed and notarized by Apple. These are
-          early versions, so work on a copy of your project.
+          Audio Unit and VST3, for Apple silicon and Intel. Signed and notarized by Apple, except
+          RetroVox: macOS may ask you to allow its installer once, and its details page shows how.
+          These are early versions, so work on a copy of your project.
         </p>
       </div>
     </section>
