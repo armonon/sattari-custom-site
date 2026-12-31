@@ -832,6 +832,11 @@ function SongAnalyzer() {
           />
         )}
 
+        {storageNote && (
+          <p className="kb-storage-note" role="status">
+            {storageNote}
+          </p>
+        )}
         {rows.length > 0 && (
           <>
             <div className="alab-toolbar">
@@ -918,7 +923,7 @@ function SongAnalyzer() {
               </div>
             </div>
             <p className="alab-note">
-              Saved in this browser. Export a report or CSV to keep a copy without audio.
+              Save a report to reopen your results, or export a CSV. Neither includes audio.
             </p>
             {!running && hints.size > 0 && (
               <details className="kb-related">
@@ -1142,11 +1147,6 @@ function SongAnalyzer() {
               </table>
             </div>
           </>
-        )}
-        {storageNote && (
-          <p className="kb-storage-note" role="status">
-            {storageNote}
-          </p>
         )}
         <nav className="kb-section-nav" aria-label="Music tools">
           <Link to="/tuner" state={{ songKey: shown?.key }}>
