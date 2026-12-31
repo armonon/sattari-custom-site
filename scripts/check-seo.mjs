@@ -170,7 +170,10 @@ for (const url of urls) {
   }
   if (path === '/guides') {
     assert.ok(urls.includes(origin + '/guides/guitar-chords'), 'Missing chord library sitemap URL');
-    assert.ok(doc.querySelector('a[href="/guides/guitar-chords"]'), 'Missing guide index chord link');
+    assert.ok(
+      doc.querySelector('a[href="/guides/guitar-chords"]'),
+      'Missing guide index chord link'
+    );
   }
   if (path === '/guides/guitar-chords') {
     assert.ok(doc.querySelectorAll('.chord-index-diagram').length >= 48, 'Missing chord diagrams');
