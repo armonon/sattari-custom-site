@@ -141,7 +141,7 @@ for (const [name, args] of steps) {
   await writeFile(resolve(output, `${name}.log`), log);
   if (name === 'matrix' && status === 0)
     await writeFile(resolve(output, 'performance-support.json'), log);
-  if (name === 'prerender' && status === 0)
+  if (name === 'build' && status === 0)
     await writeFile(
       resolve(root, 'dist/performance-support.json'),
       await readFile(resolve(output, 'performance-support.json'))
@@ -185,7 +185,7 @@ const report = {
   releaseApproved: false, // physical sessions, exact DSP replay, signing/install are separate gates
   results,
   output,
-  artifact: results.some((step) => step.name === 'prerender' && step.status === 0)
+  artifact: results.some((step) => step.name === 'build' && step.status === 0)
     ? await artifactIdentity(resolve(root, 'dist'))
     : null,
 };
