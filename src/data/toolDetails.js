@@ -26,7 +26,7 @@ export const toolDetails = {
       ],
       [
         'Musical analysis',
-        'On-device Sattari AutoKey and pulse estimates for the song and selected stems, prominent pitch classes, duration, sample peak and RMS levels. Download an analysis JSON report separately or in the ZIP. AutoKey and levels cover the full audio; note summaries, tonal-evidence checks and tempo sample up to three 20-second sections.',
+        'On-device Sattari AutoKey and pulse estimates for the song and selected stems, prominent pitch classes, duration, sample peak and RMS levels. Download an analysis JSON report separately or in the ZIP. AutoKey and level measurements cover the full audio. Songs of 40 seconds or longer get a full-track pulse check. Note summaries and individual stem tempos use up to three 20-second sections.',
       ],
       [
         'Limits',
@@ -121,7 +121,7 @@ export const toolDetails = {
       ],
       [
         'Limitations',
-        'One global key per track; key changes and modal or atonal music are not mapped. Tempo can lock to half or double time. Benchmark (November 2026): 24 generated songs, key 96% exact and tempo 100% within 4%; 17 Sattari lesson recordings, key 35% exact and tempo 71% within 4%, where supported keys were exact 5 of 6 times and tentative keys 1 of 7. These sets are small and not commercial music across genres, so treat values as starting points and check tentative keys by ear.',
+        'One global key per track; key changes and modal or atonal music are not mapped. Tempo can lock to half or double time. Compare tentative keys against the alternative by ear. Short exercises may not contain enough notes to identify a key.',
       ],
     ],
     demo: [

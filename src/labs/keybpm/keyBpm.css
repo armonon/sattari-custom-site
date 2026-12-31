@@ -974,3 +974,12 @@
     transition: none;
   }
 }
+
+.kb-related {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.kb-related summary {
+  cursor: pointer;
+  font-weight: 600;
+}

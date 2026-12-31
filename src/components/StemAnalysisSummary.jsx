@@ -9,6 +9,7 @@ const keyNotes = {
   'limited-harmony': 'Not enough distinct tonal evidence to estimate a key.',
 };
 const tempoNotes = {
+  'unstable-grid': 'No consistent beat across the song',
   'no-pulse': 'No reliable repeating pulse detected.',
   variable: 'Pulse estimates disagree across the sampled sections.',
 };

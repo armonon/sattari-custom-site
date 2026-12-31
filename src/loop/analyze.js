@@ -1,3 +1,4 @@
+import { analyzeStemAudio } from '../utils/stemMusicalAnalysis';
 import { chromaForRange, estimateTempo } from '../utils/audioAnalysis';
 import { NOTE_NAMES, positionForMidi } from './music';
 import { detectFundamental, reduceSampleRate } from './pitch';
@@ -95,10 +96,18 @@ export function transcribeMelody(input, inputRate, progress = () => {}) {
 export function analyzeSong(samples, rate, progress = () => {}, options = {}) {
   const duration = samples.length / rate;
   progress(8, 'Finding the pulse');
-  const tempo = estimateTempo(options.keySamples || samples, options.keyRate || rate);
+  const mix = options.keySamples || samples,
+    mixRate = options.keyRate || rate;
+  const review = analyzeStemAudio(mix, mix, mixRate, { channels: 1 });
+  const tempo = review.bpm
+    ? { bpm: review.bpm, confidence: review.tempoConfidence }
+    : estimateTempo(mix, mixRate);
   progress(12, 'Listening with Sattari AutoKey');
-  const key = analyzeAutoKey(options.keySamples || samples, options.keyRate || rate, (value) =>
-    progress(12 + value * 8, 'Listening with Sattari AutoKey')
+  const key = analyzeAutoKey(
+    options.keySamples || samples,
+    options.keyRate || rate,
+    (value) => progress(12 + value * 8, 'Listening with Sattari AutoKey'),
+    review
   );
   progress(20, 'Sketching the chord chart');
   let chords = [];

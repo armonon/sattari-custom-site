@@ -183,7 +183,7 @@ export function decideSongKey(pcp) {
     : { valid: false, margin: 0, key: null, alternative: null };
 }
 
-export function analyzeAutoKey(input, rate, onProgress = () => {}) {
+export function analyzeAutoKey(input, rate, onProgress = () => {}, review = null) {
   const samples = keyResample(input, rate);
   const spectrum = createSpectrum();
   const global = zeros();
@@ -207,8 +207,21 @@ export function analyzeAutoKey(input, rate, onProgress = () => {}) {
     if (offset % (SIZE * 16) === 0) onProgress(offset / samples.length);
   }
   if (count) finish((Math.ceil(samples.length / SIZE) * SIZE) / RATE);
-  const chroma = gate(global),
-    result = decideSongKey(chroma);
+  const chroma = gate(global);
+  const toChoice = (label) => {
+    if (!label) return null;
+    const [note, mode] = label.split(' ');
+    const root = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].indexOf(note);
+    return { root, minor: mode === 'minor', key: NAMES[root] + ' ' + mode };
+  };
+  const result = review?.key
+    ? {
+        ...toChoice(review.key),
+        valid: true,
+        margin: review.keyConfidence ?? 0,
+        alternative: toChoice(review.keyAlternative),
+      }
+    : decideSongKey(chroma);
   const votes = new Map();
   let total = 0;
   for (const item of sections) {
@@ -233,8 +246,8 @@ export function analyzeAutoKey(input, rate, onProgress = () => {}) {
   return {
     ...result,
     engine: 'Sattari Song Key',
-    version: 1,
-    evidence,
+    version: review?.key ? review.keyEngineVersion : 1,
+    evidence: review?.keyEvidence ?? evidence,
     chroma,
     pitchClassesFound,
     sections,

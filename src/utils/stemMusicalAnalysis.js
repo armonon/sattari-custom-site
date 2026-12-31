@@ -1,6 +1,7 @@
 import { analysisChannel, compactWindow } from './analysisMono';
 import { analyzeAutoKey, AUTO_KEY_ENGINE, AUTO_KEY_MIN_MARGIN } from './sattariAutoKey';
-import { chromaForRange } from './audioAnalysis';
+import { chromaForRange } from './songChroma';
+import { resolveSubdivisions, songPulse, sparsePulse } from './songPulse';
 import { trackTempo } from './tempoMap';
 
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -113,8 +114,10 @@ export function analyzeStemAudio(left, right, rate, { stem = 'song', channels = 
   const useChannel = analysisChannel(leftEnergy, rightEnergy, mixEnergy);
   const autoKey =
     !silent && duration >= 3 && stem !== 'drums'
-      ? analyzeAutoKey(left, right, rate, useChannel)
+      ? analyzeAutoKey(left, right, rate, useChannel, stem === 'song')
       : null;
+  let sparse = null;
+  let hasAttacks = false;
   if (!silent && duration >= 3) {
     for (const window of windows) {
       const part = compactWindow(left, right, rate, window, useChannel);
@@ -126,6 +129,7 @@ export function analyzeStemAudio(left, right, rate, { stem = 'song', channels = 
         });
       }
       if (!hasRhythmicDynamics(part.samples, part.rate)) continue;
+      hasAttacks = true;
       const tempo = trackTempo(part.samples, part.rate);
       const supported = tempo.beats.filter((beat) => !beat.inferred).length;
       if (tempo.confidence >= 0.55 && supported >= 6) {
@@ -141,6 +145,8 @@ export function analyzeStemAudio(left, right, rate, { stem = 'song', channels = 
             period: Math.round(fine.period * 1e5) / 1e5,
           },
         });
+      } else if (stem === 'song' && windows.length === 1 && rate >= 8000) {
+        sparse = sparsePulse(part.samples, part.rate);
       }
     }
   }
@@ -163,10 +169,39 @@ export function analyzeStemAudio(left, right, rate, { stem = 'song', channels = 
     classes.length >= 3 &&
     meanWeight * 1.2 < 1;
   const excerptHarmony = tonal && notes.length >= 3 && ranked[0].weight < 0.7;
-  const keyResult = autoKey?.valid && (songHarmony || excerptHarmony) ? autoKey : null;
-  const bpm = tempos.length ? median(tempos.map((tempo) => tempo.bpm)) : null;
+  const keyResult =
+    autoKey?.valid && (songHarmony || excerptHarmony)
+      ? stem === 'song'
+        ? autoKey.reviewed
+        : autoKey
+      : null;
+  const localBpm = tempos.length ? median(tempos.map((tempo) => tempo.bpm)) : null;
   const consistentTempo =
-    bpm !== null && tempos.every((tempo) => Math.abs(tempo.bpm - bpm) / bpm < 0.08);
+    localBpm !== null && tempos.every((tempo) => Math.abs(tempo.bpm - localBpm) / localBpm < 0.08);
+  const checkGrid = stem === 'song' && !silent && duration >= 40 && rate >= 8000;
+  const shortFallback =
+    stem === 'song' &&
+    !silent &&
+    rate >= 8000 &&
+    duration >= 10 &&
+    duration < 40 &&
+    !tempos.length &&
+    hasAttacks;
+  const reliableLocal =
+    consistentTempo &&
+    tempos.length === windows.length &&
+    tempos.every((tempo) => tempo.confidence >= 0.8);
+  // A reliable excerpt consensus can disambiguate a half/double pulse,
+  // but cannot supply a new grid or change the short-clip fallback.
+  const pulse =
+    (checkGrid && hasAttacks) || shortFallback
+      ? songPulse(left, right, rate, useChannel, reliableLocal ? tempos : [])
+      : null;
+  const grid = checkGrid
+    ? resolveSubdivisions(pulse, left, right, rate, useChannel)
+    : (pulse ?? sparse);
+  const bpm = grid?.bpm ?? (consistentTempo && (!checkGrid || reliableLocal) ? localBpm : null);
+  const supportedTempo = grid ? grid.supported : reliableLocal;
   return {
     version: 1,
     status: 'ready',
@@ -178,12 +213,12 @@ export function analyzeStemAudio(left, right, rate, { stem = 'song', channels = 
     peakDb: db(peak),
     key: keyResult?.key || null,
     keyEngine: AUTO_KEY_ENGINE,
-    keyEngineVersion: 1,
+    keyEngineVersion: stem === 'song' ? 10 : 1,
     keyConfidence: keyResult?.confidence ?? null,
     keyAlternative: keyResult?.alternative?.key || null,
     keyAnalyzedSeconds: autoKey ? rounded(duration) : 0,
     keyEvidence: keyResult
-      ? keyResult.confidence >= AUTO_KEY_MIN_MARGIN
+      ? !keyResult.tentative && keyResult.confidence >= AUTO_KEY_MIN_MARGIN
         ? 'supported'
         : 'tentative'
       : 'insufficient',
@@ -197,23 +232,26 @@ export function analyzeStemAudio(left, right, rate, { stem = 'song', channels = 
             : !keyResult
               ? 'limited-harmony'
               : null,
-    bpm: consistentTempo ? Math.round(bpm) : null,
-    tempoEvidence: consistentTempo
-      ? tempos.length === windows.length && tempos.every((tempo) => tempo.confidence >= 0.8)
-        ? 'supported'
-        : 'tentative'
-      : 'insufficient',
+    bpm: bpm === null ? null : Math.round(bpm),
+    // A grid correction does not supply its own probability. Retain only
+    // measured beat support from excerpts agreeing with the selected pulse.
+    tempoConfidence:
+      bpm && localBpm && Math.abs(localBpm - bpm) / bpm < 0.08
+        ? median(tempos.map((t) => t.confidence))
+        : 0,
+    tempoEvidence: bpm === null ? 'insufficient' : supportedTempo ? 'supported' : 'tentative',
     tempoReason: silent
       ? 'quiet'
       : duration < 3
         ? 'short'
-        : !tempos.length
-          ? 'no-pulse'
-          : !consistentTempo
-            ? 'variable'
-            : null,
-    // One measured beat per analyzed window: [{ time, period }] in seconds.
-    beatAnchors: consistentTempo ? tempos.map((tempo) => tempo.anchor) : [],
+        : bpm !== null
+          ? null
+          : checkGrid
+            ? 'unstable-grid'
+            : !tempos.length
+              ? 'no-pulse'
+              : 'variable',
+    beatAnchors: grid?.anchors ?? (bpm === null ? [] : tempos.map((tempo) => tempo.anchor)),
     prominentNotes: notes.map(({ note }) => note),
     analyzedSeconds: rounded(windows.reduce((sum, window) => sum + window.end - window.start, 0)),
     windows,

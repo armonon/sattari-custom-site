@@ -1,3 +1,4 @@
+import { relatedReading, relatedHints } from './relatedKeys';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { KeyBpmMeter } from './KeyBpmHero';
@@ -56,12 +57,12 @@ import './keyBpm.css';
 
 const LIMITS = [
   'Key is one global estimate per track (Sattari AutoKey). It compares major and minor keys. A one- or two-note exercise can give you a tuning pitch without enough information to identify its key. A track that changes key or uses a mode may need to be checked by ear.',
-  'BPM can land on half or double time. "Rough" means the strict estimator declined and a single 60-second pass was used, folded into 70–180 BPM.',
-  '"Tentative" means the best key only narrowly beat the runner-up, which is shown as the alternative. In Sattari\'s own 17-recording test set, tentative keys were exact only 1 time in 7, while supported keys were exact 5 times in 6: check a tentative key and its alternative by ear. A small set, not a genre benchmark.',
+  'For songs of 40 seconds or longer, the analyzer checks the pulse across four sections. Check half or double time by ear. Rough tempo estimates use a middle excerpt.',
+  'A tentative key can reflect close scores, conflicting sections, or limited evidence from a chord or melody. Compare both keys by ear.',
   'Your corrections are labels on the result. They do not stretch, speed up or transpose the audio.',
   'Up to 10 minutes and 200 MB per file, mono or stereo, in formats your browser can decode.',
   'Results are saved in this browser (not a backup; browsers can clear it). Reports and CSV contain no audio; choose the source files again to listen or re-measure rows without audio.',
-  "Benchmarked on generated songs and Sattari's own lesson recordings (docs/qualification), not yet on a licensed set of commercial songs across genres: treat values as starting points.",
+  'Check the suggested key with your instrument and the tempo with the click. You can edit either value.',
 ];
 
 const SOURCE_LABEL = {
@@ -435,7 +436,12 @@ function SongAnalyzer() {
           const result = resultRow(row.file.name, analysis, rough);
           if (result.status === 'done') measured++;
           else failed++;
-          update(row.id, { status: result.status, result, measuredAt: new Date().toISOString() });
+          update(row.id, {
+            status: result.status,
+            result,
+            related: relatedReading(batch, analysis),
+            measuredAt: new Date().toISOString(),
+          });
         } catch (error) {
           if (abort.signal.aborted) {
             update(row.id, { status: 'queued' });
@@ -465,7 +471,12 @@ function SongAnalyzer() {
               : 'keybpm_cancelled'
       );
       controller.current = null;
-      if (mounted.current) setRunning(false);
+      if (mounted.current) {
+        // Start persisting the final results before showing the completed scan.
+        clearTimeout(saveTimer.current);
+        flush();
+        setRunning(false);
+      }
     }
   };
 
@@ -659,6 +670,7 @@ function SongAnalyzer() {
   };
 
   const done = rows.filter((row) => row.result);
+  const hints = useMemo(() => relatedHints(rows), [rows]);
   const sorted = useMemo(() => [...rows].sort(SORTS[sort]), [rows, sort]);
   const remaining = rows.filter((row) => row.status === 'queued' || row.status === 'analyzing');
   // The large readout shows the chosen track, else the one playing, else the
@@ -891,6 +903,24 @@ function SongAnalyzer() {
           <p className="kb-storage-note" role="status">
             {storageNote}
           </p>
+        )}
+        {!running && hints.size > 0 && (
+          <details className="kb-related">
+            <summary>Key suggestions for related exercises ({hints.size})</summary>
+            <p>
+              Only use these guesses if the exercises share a key. Each clip has too few notes to
+              establish its own key. These suggestions come from other tracks in this scan and stay
+              out of saved results and exports.
+            </p>
+            <ul>
+              {Array.from(hints, ([row, hint]) => (
+                <li key={row.id}>
+                  {row.file.name} — <strong>{hint.key}</strong> ({hint.count} of {hint.total}{' '}
+                  detected keys agree)
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
         {rows.length === 0 ? (
           <p className="alab-empty">

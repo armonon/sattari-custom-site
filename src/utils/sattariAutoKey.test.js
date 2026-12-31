@@ -108,3 +108,138 @@ describe('Sattari AutoKey native song-key contract', () => {
     expect(audio.every((sample, i) => sample === original[i])).toBe(true);
   });
 });
+
+describe('song review', () => {
+  it('reads all 24 sustained triads as tentative and produces serializable results', () => {
+    const rate = 16000;
+    for (let root = 0; root < 12; root++) {
+      for (const minor of [true, false]) {
+        const pitches = [0, minor ? 3 : 4, 7].map(
+          (interval) => 220 * 2 ** ((root + interval) / 12)
+        );
+        const audio = Float32Array.from({ length: 4 * rate }, (_, i) =>
+          pitches.reduce((s, hz) => s + 0.15 * Math.sin((2 * Math.PI * hz * i) / rate), 0)
+        );
+        const result = analyzeAutoKey(audio, audio, rate, null, true);
+        expect(JSON.parse(JSON.stringify(result)).reviewed).toMatchObject({
+          root: (root + 9) % 12,
+          minor,
+          tentative: true,
+        });
+      }
+    }
+  }, 15000);
+});
+
+describe('full mix review', () => {
+  it.each([false, true])(
+    'keeps the tonic of long transposed progressions (minor %s)',
+    (minor) => {
+      const rate = 16000;
+      for (let root = 0; root < 12; root++) {
+        const part = progression(root, minor, rate);
+        const audio = new Float32Array(part.length * 4);
+        for (let repeat = 0; repeat < 4; repeat++) audio.set(part, repeat * part.length);
+        const result = analyzeAutoKey(audio, audio, rate, null, true);
+        expect(result.reviewed).toMatchObject({ root, minor });
+        expect(result.reviewed.alternative.key).not.toBe(result.reviewed.key);
+        if (result.reviewed.alternative.key !== result.alternative.key) {
+          expect(result.reviewed.confidence).toBeNull();
+        }
+      }
+    },
+    30000
+  );
+});
+
+describe('short relative-key decisions', () => {
+  // A weak chromatic partial can reduce total scale coverage even when
+  // every lead note belongs to the scale. Transpose both hypotheses.
+  function review(root, minor, sustained) {
+    const names = 'C C# D D# E F F# G G# A A# B'.split(' ');
+    const key = (n, m) => ({ root: n, minor: m, key: names[n] + (m ? ' minor' : ' major') });
+    const other = key(root, minor);
+    const prior = key((root + (minor ? 3 : 9)) % 12, !minor);
+    const ev = new SattariAutoKey(16000, 13 * 4096, true).evidence;
+    const third = minor ? 3 : 4;
+    const melody = [2, third, 7, 2, third, 7, 2, third, 7, sustained ? 0 : 7, 0, 0, 0];
+    const hz = (interval) => 220 * 2 ** ((root + 3 + interval) / 12);
+    for (const [i, interval] of melody.entries()) {
+      const peaks = [{ frequency: hz(interval), magnitude: 1 }];
+      if (i < 6) peaks.push({ frequency: hz(1), magnitude: 0.4 });
+      ev.observe(peaks, new Float64Array(12));
+    }
+    return ev.review(
+      { ...prior, valid: true, frames: melody.length, alternative: other, confidence: 0.15 },
+      new Float64Array(12)
+    );
+  }
+  it.each([true, false])(
+    'requires a sustained relative tonic with a unique lead across all roots, minor %s',
+    (minor) => {
+      for (let root = 0; root < 12; root++) {
+        expect(review(root, minor, true)).toMatchObject({
+          root,
+          minor,
+          tentative: true,
+          confidence: null,
+        });
+        expect(review(root, minor, false).minor).toBe(!minor);
+      }
+    }
+  );
+});
+
+describe('incomplete melody review', () => {
+  function phrase(root, intervals, confidence = 0.02) {
+    const frames = intervals.length * 4;
+    const evidence = new SattariAutoKey(16000, frames * 4096, true).evidence;
+    const pitches = new Float64Array(12);
+    for (let i = 0; i < frames; i++) {
+      const pitch = (root + 3 + intervals[i % intervals.length]) % 12;
+      evidence.observe([{ frequency: 220 * 2 ** (pitch / 12), magnitude: 1 }], pitches);
+    }
+    const native = {
+      valid: true,
+      key: 'prior',
+      frames,
+      root: (root + 1) % 12,
+      minor: false,
+      confidence,
+    };
+    return evidence.review(native, pitches);
+  }
+
+  it.each([false, true])('uses the same evidence in all transpositions, minor %s', (minor) => {
+    const third = minor ? 3 : 4;
+    for (let root = 0; root < 12; root++) {
+      for (const intervals of [
+        [0, 5, third, 7, 2],
+        [7, 2, 0, 5, third],
+      ]) {
+        expect(phrase(root, intervals)).toMatchObject({
+          root,
+          minor,
+          tentative: true,
+          confidence: null,
+          alternative: { key: 'prior' },
+        });
+      }
+    }
+  });
+
+  it('allows an implied tonic only as a tentative reading', () => {
+    // The tritone rules out the major dominant as the parent key.
+    for (let root = 0; root < 12; root++)
+      expect(phrase(root, [2, 5, 11, 4, 7])).toMatchObject({ root, minor: false, tentative: true });
+  });
+
+  it('leaves ties, chromatic conflicts and clear prior readings alone', () => {
+    for (let root = 0; root < 12; root++) {
+      expect(phrase(root, [0, 2, 4, 5, 7, 9, 11]).key).toBe('prior');
+      expect(phrase(root, [0, 1, 2, 3, 4]).key).toBe('prior');
+      expect(phrase(root, [0, 2, 4, 5, 7], 0.2).key).toBe('prior');
+      expect(phrase(root, [0, 7])).toBeNull();
+    }
+  });
+});

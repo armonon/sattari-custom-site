@@ -84,6 +84,7 @@ const KEY_NOTES = {
 const TEMPO_NOTES = {
   quiet: 'Too quiet',
   short: 'Shorter than 3 s',
+  'unstable-grid': 'No consistent beat across the song',
   'no-pulse': 'No steady pulse found',
   variable: 'Tempo varies between sections',
 };
@@ -304,16 +305,28 @@ export function clickGrid(result, user) {
 /** Song times of the grid's beats in (after, until], from the nearest measured window. */
 export function gridBeatsBetween(grid, after, until) {
   if (!grid?.anchors.length || !(until > after)) return [];
-  const anchor = grid.anchors.reduce((best, item) =>
-    Math.abs(item.time - until) < Math.abs(best.time - until) ? item : best
-  );
-  if (!(anchor.period > 0.05)) return [];
+  // Partition at fixed midpoints so the schedule is independent of the
+  // look-ahead interval and a switch never replays an earlier beat.
   const beats = [];
-  for (
-    let k = Math.floor((after - anchor.time) / anchor.period) + 1;
-    anchor.time + k * anchor.period <= until;
-    k++
-  )
-    beats.push(anchor.time + k * anchor.period);
+  const { anchors } = grid;
+  for (let i = 0; i < anchors.length; i++) {
+    const { time, period } = anchors[i];
+    if (!(period > 0.05)) continue;
+    let start = after;
+    const previous = anchors[i - 1];
+    if (previous?.period > 0.05) {
+      const boundary = (previous.time + time) / 2;
+      const last =
+        previous.time + Math.floor((boundary - previous.time) / previous.period) * previous.period;
+      // Avoid a pair of near-simultaneous clicks after a phase change.
+      start = Math.max(start, boundary, last + 0.45 * Math.min(period, previous.period));
+    }
+    const end = anchors[i + 1] ? Math.min(until, (time + anchors[i + 1].time) / 2) : until;
+    if (start >= end) continue;
+    for (let k = Math.floor((start - time) / period); time + k * period <= end; k++) {
+      const beat = time + k * period;
+      if (beat > start) beats.push(beat);
+    }
+  }
   return beats;
 }

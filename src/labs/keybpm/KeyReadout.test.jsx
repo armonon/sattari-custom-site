@@ -92,7 +92,7 @@ it('shows the key on the circle of fifths with its second choice and evidence', 
   expect(screen.getByRole('img', { name: /A minor, alternative C major/ })).toBeInTheDocument();
   expect(screen.getByText('tentative')).toBeInTheDocument();
   expect(screen.getByText('relative C major')).toBeInTheDocument();
-  expect(screen.getByText(/a close call/)).toBeInTheDocument();
+  expect(screen.getByText(/compare both by ear/)).toBeInTheDocument();
 });
 
 it('stores a half-time choice and notes as corrections, never changing the detection', () => {

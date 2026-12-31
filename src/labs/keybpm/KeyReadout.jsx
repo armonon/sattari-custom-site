@@ -408,7 +408,7 @@ export default function KeyReadout({
               <>
                 Second choice <b>{keyLabel(alternative)}</b> ({camelot(alternative)})
                 {result.keyEvidence === 'tentative' && values.keySource === 'detected' && (
-                  <> · a close call, so compare both by ear</>
+                  <> · compare both by ear</>
                 )}
               </>
             ) : (

@@ -125,7 +125,7 @@ export const separatorGuides = [
         title: 'Read the full song before the individual parts',
         paragraphs: [
           'The full mix gives the analyzer more harmonic and rhythmic context than a sparse vocal or bass line. Begin with its estimated key and BPM, then compare the selected stem results. A different stem estimate is not proof that the musicians are playing in different keys or at different speeds.',
-          'Sattari AutoKey scans the full audio for an overall key; it does not map key changes. Tempo analysis samples up to three 20-second windows, so tempo changes can fall outside those windows. The report cannot map every section or replace careful listening.',
+          'Sattari AutoKey scans the full audio for an overall key. For songs of 40 seconds or longer, tempo analysis checks the beat across four sections. Stems use up to three 20-second samples. The report cannot map every section or replace careful listening.',
         ],
       },
       {

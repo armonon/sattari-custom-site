@@ -56,16 +56,16 @@ describe('bounded musical analysis', () => {
     expect(result.prominentNotes).toHaveLength(3);
     expect(result.bpm).toBeNull();
   });
-  it('preserves AutoKey ambiguity instead of substituting the old triad key formula', () => {
+  it('uses the observed minor third and keeps the conflicting native reading', () => {
     const samples = chord(57, true);
     const result = analyzeStemAudio(samples, samples, rate);
     expect(result).toMatchObject({
       keyEngine: 'sattari-autokey',
-      key: 'A major',
-      keyAlternative: 'A minor',
+      key: 'A minor',
+      keyAlternative: 'A major',
       keyEvidence: 'tentative',
     });
-    expect(result.keyConfidence).toBeLessThan(0.1);
+    expect(result.keyConfidence).toBeNull();
     expect(result.prominentNotes).toEqual(expect.arrayContaining(['A', 'C', 'E']));
   });
   it.each([90, 120, 150])('detects a %s BPM pulse but does not assign a key to drums', (bpm) => {
@@ -190,4 +190,49 @@ describe('fine tempo and beat position', () => {
       expect(Math.abs(anchor.period - period) / period).toBeLessThan(0.001);
     }
   });
+});
+
+describe('whole-song cross-checks', () => {
+  it.each([88, 120, 174])(
+    'keeps the %i BPM beat instead of a harmonic',
+    (bpm) => {
+      const hz = 11025;
+      const samples = new Float32Array(hz * 60);
+      for (let t = 0.21; t < 60; t += 60 / bpm) {
+        const start = Math.round(t * hz);
+        for (let j = 0; j < 1400 && start + j < samples.length; j++)
+          samples[start + j] += 0.7 * Math.sin(j * 0.24) * Math.exp(-j / 200);
+      }
+      const result = analyzeStemAudio(samples, samples, hz);
+      expect(result.bpm).toBe(bpm);
+      expect(result.beatAnchors.length).toBeGreaterThanOrEqual(3);
+      for (const anchor of result.beatAnchors) {
+        expect(Math.abs(anchor.period - 60 / bpm)).toBeLessThan(0.002);
+      }
+    },
+    15000
+  );
+
+  it('does not turn spectral leakage from a sustained chord into beats', () => {
+    const samples = chord(60, false, 44);
+    expect(analyzeStemAudio(samples, samples, rate).bpm).toBeNull();
+  }, 15000);
+
+  it('rejects a pitch pair with prominent upper harmonics', () => {
+    const samples = Float32Array.from({ length: rate * 12 }, (_, i) => {
+      const frequency = Math.floor(i / rate) % 2 ? 330 : 349.23;
+      const phase = (2 * Math.PI * frequency * i) / rate;
+      return 0.38 * Math.sin(phase) + 0.16 * Math.sin(phase * 3) + 0.1 * Math.sin(phase * 5);
+    });
+    expect(analyzeStemAudio(samples, samples, rate).key).toBeNull();
+  });
+
+  it('marks conflicting sections tentative even with a clear global winner', () => {
+    const samples = new Float32Array(rate * 64);
+    for (let part = 0; part < 4; part++)
+      samples.set(chord(part % 2 ? 66 : 60, false, 16), rate * part * 16);
+    const result = analyzeStemAudio(samples, samples, rate);
+    expect(result.keyEvidence).toBe('tentative');
+    expect(result.keyAlternative).toBeTruthy();
+  }, 15000);
 });

@@ -204,3 +204,16 @@ describe('click grid', () => {
     expect(gridBeatsBetween(null, 0, 1)).toEqual([]);
   });
 });
+
+it('schedules the same beats across grid changes regardless of playback chunk size', async () => {
+  const { gridBeatsBetween } = await import('./keyBpm');
+  const grid = {
+    anchors: [
+      { time: 1, period: 0.5 },
+      { time: 3.1, period: 0.5 },
+    ],
+  };
+  const beats = gridBeatsBetween(grid, 0, 4);
+  expect(beats).toEqual([0.5, 1, 1.5, 2, 2.6, 3.1, 3.6]);
+  expect([...gridBeatsBetween(grid, 0, 2.05), ...gridBeatsBetween(grid, 2.05, 4)]).toEqual(beats);
+});
