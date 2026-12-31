@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy, Layers, Pause, Play } from 'lucide-react';
+import { TempoDial } from './KeyBpmHero';
 import { bpmPage, keyPageFor } from '../../data/musicReference';
 import { formatTime } from '../audio/AudioLabParts';
 import {
@@ -10,6 +11,7 @@ import {
   createTapTempo,
   effectiveValues,
   formatBpm,
+  keyParts,
   NOTES_MAX,
   tempoInterpretation,
 } from './keyBpm';
@@ -39,6 +41,34 @@ function arc(index, inner, outer) {
   const a1 = ((index + 0.5) / 12) * 2 * Math.PI - Math.PI / 2;
   const p = (r, a) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
   return `M${p(outer, a0)}A${outer} ${outer} 0 0 1 ${p(outer, a1)}L${p(inner, a1)}A${inner} ${inner} 0 0 0 ${p(inner, a0)}Z`;
+}
+
+function KeyOctave({ name }) {
+  const { root, minor } = keyParts(name);
+  const notes = [root, (root + (minor ? 3 : 4)) % 12, (root + 7) % 12];
+  const renderKey = (n, x, black) => (
+    <rect
+      key={n}
+      x={x}
+      width={black ? 8 : 11}
+      height={black ? 32 : 53}
+      rx="1.7"
+      stroke="#17140f"
+      strokeWidth="1.1"
+      fill={notes.includes(n) ? '#ffbe54' : black ? '#191715' : '#d6d1c7'}
+    />
+  );
+  return (
+    <svg
+      className="kb-octave"
+      viewBox="0 0 84 54"
+      role="img"
+      aria-label={keyLabel(name) + ' tonic chord on piano'}
+    >
+      {[0, 2, 4, 5, 7, 9, 11].map((n, i) => renderKey(n, i * 12, false))}
+      {[1, 3, 6, 8, 10].map((n, i) => renderKey(n, [8, 20, 44, 56, 68][i], true))}
+    </svg>
+  );
 }
 
 /** Circle of fifths with the shown key lit and the runner-up shaded. */
@@ -252,7 +282,6 @@ export default function KeyReadout({
   onCorrect,
   onSeparate,
   playable,
-  onClickChange,
   getSongTime = null,
 }) {
   const { result } = row;
@@ -260,6 +289,7 @@ export default function KeyReadout({
   const shown = keyDisplay(values.key);
   const tones = useReferenceTones();
   const tapper = useRef(createTapTempo());
+  const tempoTools = useRef(null);
   const [tapped, setTapped] = useState({ count: 0, bpm: null });
   const [notes, setNotes] = useState(row.user?.notes || '');
   const isAuditioning = audition.id === row.id;
@@ -276,11 +306,6 @@ export default function KeyReadout({
     getSongTime: playing ? getSongTime : null,
   });
   const stopClick = click.stop;
-  // The meter at the top of the page pulses while the click runs.
-  useEffect(() => {
-    onClickChange?.(click.on);
-    return () => onClickChange?.(false);
-  }, [click.on, onClickChange]);
   const [copied, setCopied] = useState(false);
   const summary = [
     values.key && keyLabel(values.key),
@@ -328,6 +353,7 @@ export default function KeyReadout({
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
       event.preventDefault();
+      if (tempoTools.current) tempoTools.current.open = true;
       tap();
     };
     window.addEventListener('keydown', onKey);
@@ -372,51 +398,150 @@ export default function KeyReadout({
         </div>
       </header>
 
-      <div className="kb-readout-grid">
-        <div className="kb-panel kb-key-panel">
-          <div className="kb-key-main">
-            <p className="kb-label">Key</p>
-            {shown ? (
-              <p className="kb-big" aria-label={keyLabel(values.key)}>
-                {shown.tonic}
-                <small>{shown.mode}</small>
-              </p>
-            ) : (
-              <p className="kb-big is-empty">—</p>
-            )}
-            <p className="kb-pills">
-              {values.camelot && <span className="kb-pill is-accent">{values.camelot}</span>}
-              {values.keySource === 'user' ? (
-                <span className="kb-pill is-user">
-                  yours · detected {result.key ? keyLabel(result.key) : 'none'}
-                </span>
-              ) : (
-                result.keyEvidence && (
-                  <span className={`kb-pill is-${result.keyEvidence}`}>
-                    {EVIDENCE[result.keyEvidence] || result.keyEvidence}
-                  </span>
-                )
-              )}
-              {values.key && (
-                <span className="kb-pill">relative {keyLabel(relativeKey(values.key))}</span>
-              )}
+      <div className="kb-scores" aria-live="polite">
+        <div className="kb-key-main">
+          <p className="kb-label">Key</p>
+          {shown && <KeyOctave name={values.key} />}
+          {shown ? (
+            <p className="kb-big" aria-label={keyLabel(values.key)}>
+              {shown.tonic}
+              <small>{shown.mode}</small>
             </p>
-          </div>
-          <CircleOfFifths keyName={values.key} alternative={alternative} />
-          <p className="kb-key-foot">
-            {alternative ? (
-              <>
-                Second choice <b>{keyLabel(alternative)}</b> ({camelot(alternative)})
-                {result.keyEvidence === 'tentative' && values.keySource === 'detected' && (
-                  <> · compare both by ear</>
-                )}
-              </>
+          ) : (
+            <p className="kb-big is-empty">—</p>
+          )}
+          <p className="kb-pills">
+            {values.keySource === 'user' ? (
+              <span className="kb-pill is-user">
+                yours · detected {result.key ? keyLabel(result.key) : 'none'}
+              </span>
             ) : (
-              'No second choice was close enough to report.'
+              result.keyEvidence && (
+                <span className={`kb-pill is-${result.keyEvidence}`}>
+                  {EVIDENCE[result.keyEvidence] || result.keyEvidence}
+                </span>
+              )
             )}
           </p>
-          {chords.length > 0 && (
+        </div>
+        <div className="kb-tempo-main">
+          <p className="kb-label">Tempo</p>
+          <p className="kb-big kb-bpm" data-precise={formatBpm(values.bpm).length > 4}>
+            {values.bpm === null ? '—' : formatBpm(values.bpm)}
+            <small>BPM</small>
+          </p>
+          <p className="kb-pills">
+            {values.bpmSource !== 'detected' ? (
+              <span className="kb-pill is-user">
+                {values.bpmSource === 'tap'
+                  ? 'tapped'
+                  : values.bpmSource === 'manual'
+                    ? 'typed'
+                    : `${values.bpmSource} time`}{' '}
+                · detected {detected ?? 'none'}
+              </span>
+            ) : (
+              detected !== null && (
+                <span className={`kb-pill is-${result.tempoEvidence}`}>
+                  {EVIDENCE[result.tempoEvidence] || result.tempoEvidence}
+                </span>
+              )
+            )}
+          </p>
+          <TempoDial
+            bpm={values.bpm}
+            beating={click.on}
+            keyIndex={circlePosition(values.key)?.index ?? null}
+          />
+        </div>
+        <div className="kb-code-main">
+          <p className="kb-label">Camelot</p>
+          <p className="kb-big">{values.camelot || '—'}</p>
+          <p className="kb-pills">
+            {values.key && (
+              <span className="kb-pill">relative {keyLabel(relativeKey(values.key))}</span>
+            )}
+          </p>
+          <CircleOfFifths keyName={values.key} alternative={alternative} />
+        </div>
+      </div>
+      <div className="kb-listen-bar">
+        <button
+          type="button"
+          className="kb-play"
+          disabled={!playable}
+          onClick={onToggleAudition}
+          aria-label={playing ? 'Pause' : 'Play'}
+        >
+          {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+        </button>
+        <div className={'kb-seek' + (row.peaks ? ' has-wave' : '')}>
+          {row.peaks && (
+            <svg viewBox="0 0 800 100" preserveAspectRatio="none" aria-hidden="true">
+              {row.peaks.map((peak, index) => (
+                <rect
+                  key={index}
+                  x={index * 4}
+                  width="2.6"
+                  rx="1.3"
+                  height={Math.max(3, peak)}
+                  y={50 - Math.max(3, peak) / 2}
+                  fill={
+                    isAuditioning &&
+                    index / row.peaks.length <
+                      audition.time / (audition.duration || result.duration)
+                      ? 'var(--alab-accent)'
+                      : 'currentColor'
+                  }
+                />
+              ))}
+            </svg>
+          )}
+          <input
+            type="range"
+            min="0"
+            max={(isAuditioning && audition.duration) || result.duration || 1}
+            step="0.01"
+            value={isAuditioning ? audition.time : 0}
+            disabled={!playable}
+            aria-label="Position in the original audio"
+            aria-valuetext={`${formatTime(isAuditioning ? audition.time : 0)} of ${formatTime(
+              (isAuditioning && audition.duration) || result.duration
+            )}`}
+            onChange={(event) => onSeek(Number(event.target.value))}
+          />
+        </div>
+        <span className="kb-listen-time">
+          {formatTime(isAuditioning ? audition.time : 0)} /{' '}
+          {formatTime((isAuditioning && audition.duration) || result.duration)}
+        </span>
+      </div>
+      {!playable && (
+        <p className="kb-note">Choose the source file again to listen to this track.</p>
+      )}
+      <p className="kb-key-foot">
+        {alternative ? (
+          <>
+            Second choice <b>{keyLabel(alternative)}</b> ({camelot(alternative)})
+            {result.keyEvidence === 'tentative' && values.keySource === 'detected' && (
+              <> · compare both by ear</>
+            )}
+          </>
+        ) : values.key ? (
+          'No close alternative.'
+        ) : (
+          'No clear key. Try a passage with chords or melody.'
+        )}
+      </p>
+
+      <div className="kb-controls">
+        {chords.length > 0 && (
+          <details>
+            <summary>Scale, chords &amp; compatible keys</summary>
             <div className="kb-inkey">
+              <div className="kb-mobile-wheel" aria-hidden="true">
+                <CircleOfFifths keyName={values.key} alternative={alternative} />
+              </div>
               <div>
                 <p className="kb-label">Notes in this key</p>
                 <p className="kb-inkey-notes">{notesInKey.join('  ')}</p>
@@ -449,210 +574,167 @@ export default function KeyReadout({
                 More about {keyLabel(values.key)}
               </Link>
             </div>
-          )}
-        </div>
-
-        <div className="kb-panel kb-tempo-panel">
-          <p className="kb-label">Tempo</p>
-          <p className="kb-big kb-bpm">
-            {values.bpm === null ? '—' : formatBpm(values.bpm)}
-            <small>BPM</small>
-          </p>
-          <p className="kb-pills">
-            {values.bpmSource !== 'detected' ? (
-              <span className="kb-pill is-user">
-                {values.bpmSource === 'tap'
-                  ? 'tapped'
-                  : values.bpmSource === 'manual'
-                    ? 'typed'
-                    : `${values.bpmSource} time`}{' '}
-                · detected {detected ?? 'none'}
-              </span>
-            ) : (
-              detected !== null && (
-                <span className={`kb-pill is-${result.tempoEvidence}`}>
-                  {EVIDENCE[result.tempoEvidence] || result.tempoEvidence}
-                </span>
-              )
-            )}
-          </p>
-          {detected !== null && (
-            <>
-              <p className="kb-label">Which feels right?</p>
-              <div className="kb-interp" role="group" aria-label="Tempo feel">
-                {[
-                  ['half', 'half time'],
-                  ['detected', 'as detected'],
-                  ['double', 'double time'],
-                ].map(([option, label]) => {
-                  const bpm = tempoInterpretation(detected, option);
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      aria-pressed={choice === option}
-                      disabled={bpm === null}
-                      onClick={() =>
-                        correct(
-                          option === 'detected'
-                            ? { bpm: null, bpmChoice: null }
-                            : { bpm, bpmChoice: option }
-                        )
-                      }
-                    >
-                      <b>{bpm === null ? '—' : formatBpm(bpm)}</b>
-                      <span>{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-          {values.bpm !== null && (
-            <div className="kb-tones kb-click">
-              <button type="button" aria-pressed={click.on} onClick={click.toggle}>
-                {click.on ? 'Stop the click' : `Click at ${formatBpm(values.bpm)} BPM`}
-              </button>
-              <p className="kb-note">
-                Play the song and tap along with the click. If it lands on every other beat, try
-                half or double time.{' '}
-                {grid
-                  ? 'While the song plays, the click follows its measured beats.'
-                  : 'This tempo was set by hand, so the click is not lined up with the song.'}
-              </p>
-              {bpmPage(values.bpm) && (
-                <Link className="kb-more" to={bpmPage(values.bpm).path}>
-                  Delay times and more at {formatBpm(values.bpm)} BPM
-                </Link>
+          </details>
+        )}
+        <details
+          ref={tempoTools}
+          onToggle={(e) => {
+            if (!e.currentTarget.open) stopClick();
+          }}
+        >
+          <summary>Tempo, metronome &amp; tap</summary>
+          <div className="kb-tempo-tools">
+            <div className="kb-tempo-panel">
+              {detected !== null && (
+                <>
+                  <p className="kb-label">Which feels right?</p>
+                  <div className="kb-mobile-dial">
+                    <TempoDial bpm={values.bpm} beating={click.on} />
+                  </div>
+                  <div className="kb-interp" role="group" aria-label="Tempo feel">
+                    {[
+                      ['half', 'half time'],
+                      ['detected', 'as detected'],
+                      ['double', 'double time'],
+                    ].map(([option, label]) => {
+                      const bpm = tempoInterpretation(detected, option);
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          aria-pressed={choice === option}
+                          disabled={bpm === null}
+                          onClick={() =>
+                            correct(
+                              option === 'detected'
+                                ? { bpm: null, bpmChoice: null }
+                                : { bpm, bpmChoice: option }
+                            )
+                          }
+                        >
+                          <b>{bpm === null ? '—' : formatBpm(bpm)}</b>
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {values.bpm !== null && (
+                <div className="kb-tones kb-click">
+                  <button type="button" aria-pressed={click.on} onClick={click.toggle}>
+                    {click.on ? 'Stop the click' : `Click at ${formatBpm(values.bpm)} BPM`}
+                  </button>
+                  <p className="kb-note">
+                    Play the song and tap along with the click. If it lands on every other beat, try
+                    half or double time.{' '}
+                    {grid
+                      ? 'While the song plays, the click follows its measured beats.'
+                      : 'This tempo was set by hand, so the click is not lined up with the song.'}
+                  </p>
+                  {bpmPage(values.bpm) && (
+                    <Link className="kb-more" to={bpmPage(values.bpm).path}>
+                      Delay times and more at {formatBpm(values.bpm)} BPM
+                    </Link>
+                  )}
+                </div>
               )}
             </div>
-          )}
-        </div>
-      </div>
-
-      <div className="kb-readout-grid is-secondary">
-        <div className="kb-panel kb-listen-panel">
-          <p className="kb-label">Check it by ear</p>
-          <div className="kb-listen-bar">
-            <button
-              type="button"
-              className="kb-play"
-              disabled={!playable}
-              onClick={onToggleAudition}
-              aria-label={playing ? 'Pause' : 'Play'}
-            >
-              {playing ? (
-                <Pause size={20} aria-hidden="true" />
-              ) : (
-                <Play size={20} aria-hidden="true" />
-              )}
-            </button>
-            <input
-              type="range"
-              min="0"
-              max={(isAuditioning && audition.duration) || result.duration || 1}
-              step="0.01"
-              value={isAuditioning ? audition.time : 0}
-              disabled={!isAuditioning}
-              aria-label="Position in the original audio"
-              aria-valuetext={`${formatTime(isAuditioning ? audition.time : 0)} of ${formatTime(
-                (isAuditioning && audition.duration) || result.duration
-              )}`}
-              onChange={(event) => onSeek(Number(event.target.value))}
-            />
-            <span className="kb-listen-time">
-              {formatTime(isAuditioning ? audition.time : 0)} /{' '}
-              {formatTime((isAuditioning && audition.duration) || result.duration)}
-            </span>
-          </div>
-          {!playable && (
-            <p className="kb-note">Choose the source file again to listen to this track.</p>
-          )}
-          {values.key ? (
-            <div className="kb-tones" role="group" aria-label="Reference tones">
+            <div className="kb-panel kb-tap-panel">
               <button
                 type="button"
-                aria-pressed={droneOn(values.key)}
-                onClick={() => toggleDrone(values.key)}
+                className="kb-tap-pad"
+                onClick={tap}
+                aria-describedby="kb-tap-help"
               >
-                Drone on {shown.tonic}
+                <b>{tapped.bpm ? formatBpm(tapped.bpm) : tapped.count || '—'}</b>
+                <span>Tap tempo</span>
               </button>
-              <button type="button" onClick={() => tones.playScale(values.key)}>
-                Play the {shown.tonic} {shown.mode} scale
+              <p id="kb-tap-help" className="kb-note" aria-live="polite">
+                {tapped.bpm
+                  ? `${formatBpm(tapped.bpm)} BPM from ${tapped.count} taps`
+                  : tapped.count
+                    ? `${tapped.count} tap${tapped.count === 1 ? '' : 's'} · keep going`
+                    : 'Tap on the beat, or press T.'}
+              </p>
+              <button
+                type="button"
+                className="kb-ghost"
+                disabled={!tapped.bpm}
+                onClick={() => {
+                  correct({ bpm: tapped.bpm, bpmChoice: 'tap' });
+                  tapper.current.reset();
+                  setTapped({ count: 0, bpm: null });
+                }}
+              >
+                Use {tapped.bpm ? `${formatBpm(tapped.bpm)} BPM` : 'the tapped tempo'}
               </button>
-              {alternative && (
+            </div>
+          </div>
+        </details>
+        <details
+          onToggle={(e) => {
+            if (!e.currentTarget.open) stopDrone();
+          }}
+        >
+          <summary>Check by ear &amp; add notes</summary>
+          <div className="kb-listen-panel">
+            {values.key ? (
+              <div className="kb-tones" role="group" aria-label="Reference tones">
                 <button
                   type="button"
-                  aria-pressed={droneOn(alternative)}
-                  onClick={() => toggleDrone(alternative)}
+                  aria-pressed={droneOn(values.key)}
+                  onClick={() => toggleDrone(values.key)}
                 >
-                  Drone on the second choice ({keyLabel(alternative)})
+                  Drone on {shown.tonic}
                 </button>
-              )}
-            </div>
-          ) : null}
-          {tones.error && (
-            <p className="kb-note" role="alert">
-              {tones.error}
-            </p>
-          )}
-          <p className="kb-note">
-            Listen for the note that feels like home at phrase endings. Compare the suggested tonics
-            against the recording.
-          </p>
-        </div>
-
-        <div className="kb-panel kb-tap-panel">
-          <button type="button" className="kb-tap-pad" onClick={tap} aria-describedby="kb-tap-help">
-            <b>{tapped.bpm ? formatBpm(tapped.bpm) : tapped.count || '—'}</b>
-            <span>Tap tempo</span>
-          </button>
-          <p id="kb-tap-help" className="kb-note" aria-live="polite">
-            {tapped.bpm
-              ? `${formatBpm(tapped.bpm)} BPM from ${tapped.count} taps`
-              : tapped.count
-                ? `${tapped.count} tap${tapped.count === 1 ? '' : 's'} · keep going`
-                : 'Tap on the beat, or press T.'}
-          </p>
-          <button
-            type="button"
-            className="kb-ghost"
-            disabled={!tapped.bpm}
-            onClick={() => {
-              correct({ bpm: tapped.bpm, bpmChoice: 'tap' });
-              tapper.current.reset();
-              setTapped({ count: 0, bpm: null });
+                <button type="button" onClick={() => tones.playScale(values.key)}>
+                  Play the {shown.tonic} {shown.mode} scale
+                </button>
+                {alternative && (
+                  <button
+                    type="button"
+                    aria-pressed={droneOn(alternative)}
+                    onClick={() => toggleDrone(alternative)}
+                  >
+                    Drone on the second choice ({keyLabel(alternative)})
+                  </button>
+                )}
+              </div>
+            ) : null}
+            {tones.error && (
+              <p className="kb-note" role="alert">
+                {tones.error}
+              </p>
+            )}
+            <p className="kb-note">Listen for the note that feels like home at phrase endings.</p>
+          </div>
+          <form
+            className="kb-panel kb-notes"
+            onSubmit={(event) => {
+              event.preventDefault();
+              correct({ notes });
             }}
           >
-            Use {tapped.bpm ? `${formatBpm(tapped.bpm)} BPM` : 'the tapped tempo'}
-          </button>
-        </div>
+            <label>
+              <span className="kb-label">Your notes</span>
+              <input
+                value={notes}
+                maxLength={NOTES_MAX}
+                placeholder="Swung feel, count in 2"
+                onChange={(event) => setNotes(event.target.value)}
+              />
+            </label>
+            <button type="submit" className="kb-ghost" disabled={notes === (row.user?.notes || '')}>
+              Save note
+            </button>
+            <p className="kb-note">
+              Notes, like your key and tempo choices, are saved with the result and included in
+              reports and the CSV. Detected values are always kept beside yours.
+            </p>
+          </form>
+        </details>
       </div>
-
-      <form
-        className="kb-panel kb-notes"
-        onSubmit={(event) => {
-          event.preventDefault();
-          correct({ notes });
-        }}
-      >
-        <label>
-          <span className="kb-label">Your notes</span>
-          <input
-            value={notes}
-            maxLength={NOTES_MAX}
-            placeholder="Swung feel, count in 2"
-            onChange={(event) => setNotes(event.target.value)}
-          />
-        </label>
-        <button type="submit" className="kb-ghost" disabled={notes === (row.user?.notes || '')}>
-          Save note
-        </button>
-        <p className="kb-note">
-          Notes, like your key and tempo choices, are saved with the result and included in reports
-          and the CSV. Detected values are always kept beside yours.
-        </p>
-      </form>
     </section>
   );
 }

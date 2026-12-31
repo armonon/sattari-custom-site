@@ -345,6 +345,60 @@ try {
     await page.locator(hash).waitFor();
   }
   report.checks.push({ name: 'Separate live tuner, song analyzer and old bookmarks', pass: true });
+  const phone = await localContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const analyzer = await phone.newPage();
+  analyzer.on('pageerror', (e) => report.errors.push(e.message));
+  await analyzer.goto(base + '/studio/keybpm');
+  const longName = 'demo-'.repeat(32) + 'piano.wav';
+  await analyzer
+    .getByLabel('Add tracks', { exact: true })
+    .setInputFiles({ ...fixtures[0], name: longName });
+  const scores = analyzer.locator('.kb-scores');
+  await scores.waitFor({ timeout: 60000 });
+  assert.equal(await analyzer.locator('.kb-seek rect').count(), 200);
+  assert.equal(await analyzer.locator('.kb-controls details[open]').count(), 0);
+  for (const width of [320, 375, 390, 768, 1024, 1440]) {
+    await analyzer.setViewportSize({ width, height: 844 });
+    const dimensions = await scores.boundingBox();
+    assert(dimensions && dimensions.y + dimensions.height <= 844, 'Results below fold at ' + width);
+    assert(await analyzer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await analyzer.setViewportSize({ width: 390, height: 844 });
+  const seek = analyzer.getByRole('slider', { name: 'Position in the original audio' });
+  await seek.click({ position: { x: 92, y: 21 } });
+  await analyzer.waitForFunction(() => {
+    const audio = document.querySelector('audio');
+    return audio && !audio.paused && audio.currentTime > 3;
+  });
+  await analyzer.getByRole('button', { name: 'Pause', exact: true }).click();
+  const toggles = analyzer.locator('.kb-controls summary');
+  await toggles.nth(0).click();
+  assert.equal(
+    await analyzer.getByRole('list', { name: 'Chords in C major' }).locator('li').count(),
+    7
+  );
+  await toggles.nth(1).click();
+  await analyzer.getByRole('button', { name: /60\s*half time/ }).click();
+  assert.match(await scores.locator('.kb-bpm').innerText(), /^60/);
+  await toggles.nth(2).click();
+  const notes = analyzer.getByLabel('Your notes');
+  await notes.fill('Mobile playback check');
+  await analyzer.getByRole('button', { name: 'Save note' }).click();
+  await analyzer.waitForTimeout(550);
+  await analyzer.reload();
+  await scores.waitFor();
+  assert.equal(await analyzer.locator('.kb-seek rect').count(), 200);
+  assert.match(await scores.locator('.kb-bpm').innerText(), /^60/);
+  assert.equal(await notes.inputValue(), 'Mobile playback check');
+  await phone.close();
+  report.checks.push({
+    name: 'Visible key, tempo and Camelot at six widths, long filename, real waveform seek, notes, correction and reload',
+    pass: true,
+  });
   assert.equal(report.errors.length, 0);
   report.pass = true;
 } catch (error) {

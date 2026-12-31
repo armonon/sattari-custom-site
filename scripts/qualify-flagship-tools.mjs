@@ -606,8 +606,9 @@ try {
     const label = await page.locator('.kb-big').first().getAttribute('aria-label');
     assert(label, 'no key shown for the demo');
     await page.getByRole('img', { name: /Circle of fifths/ }).waitFor();
-    const lit = await page.locator('.kb-circle path.is-key').count();
+    const lit = await page.locator('.kb-scores .kb-circle path.is-key').count();
     assert.equal(lit, 1, 'circle should light exactly one key');
+    await page.getByText('Check by ear & add notes', { exact: true }).click();
     const drone = page.getByRole('button', { name: /^Drone on [A-G]/ }).first();
     await drone.click();
     assert.equal(await drone.getAttribute('aria-pressed'), 'true');

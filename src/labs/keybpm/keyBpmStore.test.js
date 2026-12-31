@@ -79,3 +79,12 @@ describe('Key & BPM browser saving', () => {
     expect([...audioAllowance(rows, 100)]).toEqual(['1', '3']);
   });
 });
+
+it('keeps validated display peaks only alongside saved audio', () => {
+  const peaks = Array(200).fill(45);
+  const saved = rowRecord(row({ peaks }), 0, true);
+  expect(hydrateRow(saved).peaks).toEqual(peaks);
+  expect(hydrateRow({ ...saved, peaks: [...peaks, 45] }).peaks).toBeUndefined();
+  expect(hydrateRow({ ...saved, peaks: Array(200).fill(200) }).peaks).toBeUndefined();
+  expect(rowRecord(row({ peaks }), 0, false).peaks).toBeUndefined();
+});

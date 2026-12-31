@@ -1,3 +1,4 @@
+import { wavePeaks } from './wavePeaks';
 import { safeAnalyzeStemAudio } from '../../utils/stemMusicalAnalysis';
 import { roughTempo } from './keyBpm';
 
@@ -12,7 +13,7 @@ self.onmessage = ({ data: { id, left, right, channels, rate } }) => {
       ['variable', 'no-pulse'].includes(analysis.tempoReason)
         ? roughTempo(left, right, rate)
         : null;
-    self.postMessage({ id, analysis, rough });
+    self.postMessage({ id, analysis, rough, peaks: wavePeaks({ left, right }) });
   } catch (error) {
     self.postMessage({ id, error: error?.message || 'Analysis failed.' });
   }

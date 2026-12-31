@@ -1,10 +1,12 @@
 import { relatedReading, relatedHints } from './relatedKeys';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { KeyBpmMeter } from './KeyBpmHero';
-import { circlePosition, keyLabel } from './keyTheory';
+import { KeyWave } from './KeyWave';
+import { keyLabel } from './keyTheory';
 import {
   AudioLines,
+  ShieldCheck,
+  ArrowUpRight,
   Download,
   FolderOpen,
   Layers,
@@ -54,6 +56,7 @@ import {
   saveKeyBpmRows,
 } from './keyBpmStore';
 import './keyBpm.css';
+import './keyStudio.css';
 
 const LIMITS = [
   'Key is one global estimate per track (Sattari AutoKey). It compares major and minor keys. A one- or two-note exercise can give you a tuning pitch without enough information to identify its key. A track that changes key or uses a mode may need to be checked by ear.',
@@ -300,7 +303,7 @@ function SongAnalyzer() {
   const [loadingExample, setLoadingExample] = useState(false);
   const [audition, setAudition] = useState({ id: null, playing: false, time: 0, duration: 0 });
   const [focusId, setFocusId] = useState(null);
-  const [clicking, setClicking] = useState(false);
+
   const imports = useRef(Promise.resolve());
   const pendingImports = useRef(0);
   const reportPicker = useRef(null);
@@ -425,7 +428,7 @@ function SongAnalyzer() {
         try {
           const decoded = await decodeTrack(row.file, abort.signal);
           worker.current ||= createWorker();
-          const { analysis, rough } = await analyzeInWorker(
+          const { analysis, rough, peaks } = await analyzeInWorker(
             worker.current,
             row.id,
             decoded,
@@ -438,6 +441,7 @@ function SongAnalyzer() {
           else failed++;
           update(row.id, {
             status: result.status,
+            peaks,
             result,
             related: relatedReading(batch, analysis),
             measuredAt: new Date().toISOString(),
@@ -524,6 +528,7 @@ function SongAnalyzer() {
           issues.push(`${row.file.name}: the list holds up to ${KEYBPM_MAX_FILES} tracks.`);
         setErrors(issues);
         if (added.length) {
+          if (audio.current?.paused !== false) setFocusId(added[0].id);
           publish([...rowsRef.current, ...added]);
           void runQueue();
         }
@@ -629,7 +634,7 @@ function SongAnalyzer() {
     }
   };
 
-  const toggleAudition = async (row) => {
+  const toggleAudition = async (row, startAt = 0) => {
     const element = audio.current;
     if (!element || !hasAudio(row)) return;
     if (audition.id === row.id) {
@@ -642,6 +647,7 @@ function SongAnalyzer() {
     const url = URL.createObjectURL(row.file);
     auditionUrl.current = url;
     element.src = url;
+    if (startAt) element.currentTime = startAt;
     setAudition({ id: row.id, playing: false, time: 0, duration: row.result?.duration || 0 });
     trackSiteEventOnce(`${row.id}:preview`, 'keybpm_preview');
     try {
@@ -673,7 +679,7 @@ function SongAnalyzer() {
   const hints = useMemo(() => relatedHints(rows), [rows]);
   const sorted = useMemo(() => [...rows].sort(SORTS[sort]), [rows, sort]);
   const remaining = rows.filter((row) => row.status === 'queued' || row.status === 'analyzing');
-  // The large readout shows the chosen track, else the one playing, else the
+  // The readout shows the chosen track, else the one playing, else the
   // most recently measured one.
   const focusRow =
     rows.find((row) => row.id === focusId && row.status === 'done') ||
@@ -685,7 +691,7 @@ function SongAnalyzer() {
     const element = audio.current;
     return element && !element.paused ? element.currentTime : null;
   }, []);
-  // The meter shows whatever the readout below is showing.
+
   const shown = focusRow ? effectiveValues(focusRow.result, focusRow.user) : null;
 
   return (
@@ -693,8 +699,8 @@ function SongAnalyzer() {
       tool="keybpm"
       title="Song Key & BPM Finder"
       badge="Beta"
-      eyebrow="Sattari Music"
-      summary="Add a recording to find its key, Camelot code and tempo. Your audio stays on this device."
+      eyebrow="Sattari Studio"
+      summary="Get the key, tempo and Camelot code for free."
       description="Find the musical key, Camelot code and BPM of a song in your browser. Compare alternative keys, correct tempo and export your results without uploading audio."
       limits={LIMITS}
       limitsTitle="What the estimates can and cannot tell you"
@@ -714,39 +720,55 @@ function SongAnalyzer() {
         }}
       />
       <div className="alab-workspace">
-        <nav className="kb-section-nav" aria-label="Music tools">
-          <Link to="/tuner" state={{ songKey: shown?.key }}>
-            <AudioLines size={16} aria-hidden="true" /> Live instrument tuner
-          </Link>
-          <Link to="/tuner#scales" state={{ songKey: shown?.key }}>
-            <Piano size={16} aria-hidden="true" /> {shown?.key ? 'Practice ' + shown.key : 'Scales'}
-          </Link>
-        </nav>
         {received && <HandoffNotice handoff={received} destination="Key & BPM" />}
-        <LabDrop
-          id="song-key"
-          title="Song key detector & BPM finder"
-          inputLabel="Add tracks"
-          hint="Add tracks to estimate their musical key and tempo in beats per minute. Choose WAV, MP3, FLAC, M4A or OGG files, up to 10 minutes each."
-          multiple
-          disabled={checking}
-          onFiles={addFiles}
-        >
-          <button
-            type="button"
-            className="alab-text-button"
-            disabled={checking || loadingExample}
-            onClick={() => void loadExample()}
-            title="An 8-second original Sattari practice mix, measured by the real analyzer"
+        <div className={'kb-intake' + (rows.length ? ' has-tracks' : '')}>
+          {!rows.length && <KeyWave />}
+          <LabDrop
+            id="song-key"
+            inputLabel="Add tracks"
+            multiple
+            disabled={checking}
+            onFiles={addFiles}
+            title={rows.length ? 'Add more tracks' : 'Drop your audio here'}
+            hint="WAV, MP3, FLAC, M4A or OGG · Up to 10 min per track"
           >
-            <AudioLines size={15} aria-hidden="true" /> Try the 8-second example
-          </button>
-        </LabDrop>
-        <p className="alab-note">
-          Finding the key of a beat? Choose a section with bass, chords or melody. A drums-only loop
-          can give you a tempo even when its key is unclear.{' '}
-          <Link to="/guides/find-song-key-and-bpm">How to check a song’s key and BPM by ear</Link>
-        </p>
+            <button
+              type="button"
+              className="alab-text-button"
+              disabled={checking || loadingExample}
+              onClick={() => void loadExample()}
+              title="Analyze an original Sattari practice mix"
+            >
+              {loadingExample ? (
+                <LoaderCircle className="alab-spin" size={16} />
+              ) : (
+                <Play size={15} fill="currentColor" aria-hidden="true" />
+              )}
+              {loadingExample
+                ? 'Loading example…'
+                : rows.length
+                  ? 'Try example'
+                  : 'Try the 8-second example'}
+            </button>
+          </LabDrop>
+        </div>
+        {!rows.length && checking && <span role="status">Checking files…</span>}
+        {!rows.length && (
+          <div className="kb-assurance">
+            <span>
+              <ShieldCheck size={17} aria-hidden="true" /> Your audio stays on this device. No
+              uploads.
+            </span>
+            <button
+              className="alab-text-button"
+              type="button"
+              disabled={running || checking}
+              onClick={() => reportPicker.current?.click()}
+            >
+              <FolderOpen size={16} /> Open report
+            </button>
+          </div>
+        )}
         {errors.length > 0 && (
           <div className="alab-error" role="alert">
             {errors.slice(0, 6).map((error) => (
@@ -787,14 +809,6 @@ function SongAnalyzer() {
             if (Number.isFinite(value)) setAudition((current) => ({ ...current, duration: value }));
           }}
         />
-        <KeyBpmMeter
-          bpm={shown?.bpm ?? null}
-          bpmText={shown?.bpm != null ? formatBpm(shown.bpm) : ''}
-          keyName={shown?.key ? keyLabel(shown.key) : ''}
-          camelot={shown?.camelot || ''}
-          keyIndex={shown?.key ? (circlePosition(shown.key)?.index ?? null) : null}
-          beating={clicking}
-        />
         {focusRow && (
           <KeyReadout
             row={focusRow}
@@ -802,6 +816,10 @@ function SongAnalyzer() {
             playable={hasAudio(focusRow)}
             onToggleAudition={() => void toggleAudition(focusRow)}
             onSeek={(value) => {
+              if (audition.id !== focusRow.id) {
+                void toggleAudition(focusRow, value);
+                return;
+              }
               if (audio.current) audio.current.currentTime = value;
               setAudition((current) => ({ ...current, time: value }));
             }}
@@ -810,331 +828,346 @@ function SongAnalyzer() {
               if (user) trackSiteEventOnce(`${focusRow.id}:corrected`, 'keybpm_corrected');
             }}
             onSeparate={() => toSeparator(focusRow)}
-            onClickChange={setClicking}
             getSongTime={songTime}
           />
         )}
 
-        <div className="alab-toolbar">
-          <h2>
-            Tracks <span>{rows.length}</span>
-          </h2>
-          <div className="alab-toolbar-actions">
-            {checking && <span role="status">Checking files…</span>}
-            {running ? (
-              <span className="alab-status" role="status">
-                <LoaderCircle className="alab-spin" size={15} aria-hidden="true" /> Analyzing{' '}
-                {done.length + 1} of {done.length + remaining.length}
-              </span>
-            ) : remaining.length > 0 ? (
-              <button type="button" className="alab-text-button" onClick={() => void runQueue()}>
-                Resume ({remaining.length})
-              </button>
-            ) : null}
-            {running && (
-              <button type="button" className="alab-text-button" onClick={stop}>
-                <Square size={14} aria-hidden="true" /> Stop
-              </button>
+        {rows.length > 0 && (
+          <>
+            <div className="alab-toolbar">
+              <h2>
+                Tracks <span>{rows.length}</span>
+              </h2>
+              <div className="alab-toolbar-actions">
+                {checking && <span role="status">Checking files…</span>}
+                {running ? (
+                  <span className="alab-status" role="status">
+                    <LoaderCircle className="alab-spin" size={15} aria-hidden="true" /> Analyzing{' '}
+                    {done.length + 1} of {done.length + remaining.length}
+                  </span>
+                ) : remaining.length > 0 ? (
+                  <button
+                    type="button"
+                    className="alab-text-button"
+                    onClick={() => void runQueue()}
+                  >
+                    Resume ({remaining.length})
+                  </button>
+                ) : null}
+                {running && (
+                  <button type="button" className="alab-text-button" onClick={stop}>
+                    <Square size={14} aria-hidden="true" /> Stop
+                  </button>
+                )}
+                <label className="alab-inline-select">
+                  Sort
+                  <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                    <option value="added">As added</option>
+                    <option value="name">Name</option>
+                    <option value="bpm">BPM</option>
+                    <option value="camelot">Camelot</option>
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="alab-text-button"
+                  disabled={running || checking}
+                  onClick={() => reportPicker.current?.click()}
+                >
+                  <FolderOpen size={16} aria-hidden="true" /> Open report
+                </button>
+                <button
+                  type="button"
+                  className="alab-button"
+                  disabled={!done.length}
+                  onClick={saveReport}
+                >
+                  <Save size={16} aria-hidden="true" /> Save report
+                </button>
+                <button
+                  type="button"
+                  className="alab-button"
+                  disabled={!done.length}
+                  onClick={() => {
+                    downloadBlob(
+                      new Blob([correctedResultsCsv(done)], { type: 'text/csv;charset=utf-8' }),
+                      'sattari-key-bpm.csv'
+                    );
+                    trackSiteEvent('keybpm_csv_exported');
+                  }}
+                >
+                  <Download size={16} aria-hidden="true" /> Export CSV
+                </button>
+                <button
+                  type="button"
+                  className="alab-text-button"
+                  disabled={running || checking || !rows.length}
+                  onClick={() => {
+                    setEditing(null);
+                    clearedBeforeRestore.current = true;
+                    publish([]);
+                    clearTimeout(saveTimer.current);
+                    saved.current.clear();
+                    clearKeyBpmRows()
+                      .then(() => mounted.current && setStorageNote(''))
+                      .catch(() => {});
+                  }}
+                >
+                  <Trash2 size={14} aria-hidden="true" /> Clear
+                </button>
+              </div>
+            </div>
+            <p className="alab-note">
+              Saved in this browser. Export a report or CSV to keep a copy without audio.
+            </p>
+            {!running && hints.size > 0 && (
+              <details className="kb-related">
+                <summary>Key suggestions for related exercises ({hints.size})</summary>
+                <p>
+                  Only use these guesses if the exercises share a key. Each clip has too few notes
+                  to establish its own key. These suggestions come from other tracks in this scan
+                  and stay out of saved results and exports.
+                </p>
+                <ul>
+                  {Array.from(hints, ([row, hint]) => (
+                    <li key={row.id}>
+                      {row.file.name} — <strong>{hint.key}</strong> ({hint.count} of {hint.total}{' '}
+                      detected keys agree)
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
-            <label className="alab-inline-select">
-              Sort
-              <select value={sort} onChange={(event) => setSort(event.target.value)}>
-                <option value="added">As added</option>
-                <option value="name">Name</option>
-                <option value="bpm">BPM</option>
-                <option value="camelot">Camelot</option>
-              </select>
-            </label>
-            <button
-              type="button"
-              className="alab-text-button"
-              disabled={running || checking}
-              onClick={() => reportPicker.current?.click()}
-            >
-              <FolderOpen size={16} aria-hidden="true" /> Open report
-            </button>
-            <button
-              type="button"
-              className="alab-button"
-              disabled={!done.length}
-              onClick={saveReport}
-            >
-              <Save size={16} aria-hidden="true" /> Save report
-            </button>
-            <button
-              type="button"
-              className="alab-button"
-              disabled={!done.length}
-              onClick={() => {
-                downloadBlob(
-                  new Blob([correctedResultsCsv(done)], { type: 'text/csv;charset=utf-8' }),
-                  'sattari-key-bpm.csv'
-                );
-                trackSiteEvent('keybpm_csv_exported');
+            <div
+              className="alab-table-wrap"
+              role="region"
+              aria-label="Track analysis results"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (
+                  event.target !== event.currentTarget ||
+                  !['ArrowLeft', 'ArrowRight'].includes(event.key)
+                )
+                  return;
+                const region = event.currentTarget;
+                if (region.scrollWidth <= region.clientWidth) return;
+                event.preventDefault();
+                region.scrollBy({ left: event.key === 'ArrowRight' ? 80 : -80 });
               }}
             >
-              <Download size={16} aria-hidden="true" /> Export CSV
-            </button>
-            <button
-              type="button"
-              className="alab-text-button"
-              disabled={running || checking || !rows.length}
-              onClick={() => {
-                setEditing(null);
-                clearedBeforeRestore.current = true;
-                publish([]);
-                clearTimeout(saveTimer.current);
-                saved.current.clear();
-                clearKeyBpmRows()
-                  .then(() => mounted.current && setStorageNote(''))
-                  .catch(() => {});
-              }}
-            >
-              <Trash2 size={14} aria-hidden="true" /> Clear
-            </button>
-          </div>
-        </div>
-        <p className="alab-note">
-          Results and your corrections are saved in this browser, so a reload keeps them. Clear
-          removes them. Browsers can clear this storage, so save a report or CSV to keep a copy.
-          Very large folders keep their results but not every audio file.
-        </p>
+              <table className="alab-table kb-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Track</th>
+                    <th scope="col">Length</th>
+                    <th scope="col">Key</th>
+                    <th scope="col">Camelot</th>
+                    <th scope="col">BPM</th>
+                    <th scope="col">Level</th>
+                    <th scope="col">Notes</th>
+                    <th scope="col">
+                      <span className="alab-visually-hidden">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map((row) => {
+                    const { id, file, status, result, fromReport, origin } = row;
+                    const values = status === 'done' ? effectiveValues(result, row.user) : null;
+                    const playable = hasAudio(row);
+                    return [
+                      <tr
+                        key={id}
+                        data-status={status}
+                        className={focusRow?.id === id ? 'is-focused' : undefined}
+                      >
+                        <th scope="row" title={file.name}>
+                          {status === 'done' ? (
+                            <button
+                              type="button"
+                              className="kb-row-name"
+                              aria-current={focusRow?.id === id ? 'true' : undefined}
+                              onClick={() => {
+                                if (audition.id && audition.id !== id) stopAudition();
+                                setFocusId(id);
+                                document
+                                  .querySelector('.kb-readout')
+                                  ?.scrollIntoView?.({ block: 'start' });
+                              }}
+                            >
+                              {file.name}
+                            </button>
+                          ) : (
+                            file.name
+                          )}
+                          {origin && (
+                            <small className="alab-flag">
+                              {origin.label === file.name
+                                ? `From ${origin.from || 'another tool'}`
+                                : origin.label}
+                            </small>
+                          )}
+                          {fromReport && (
+                            <small className="alab-flag">Report · audio not included</small>
+                          )}
+                          {row.audioNotSaved && (
+                            <small className="alab-flag">Saved result · audio not kept</small>
+                          )}
+                        </th>
+                        {status === 'done' ? (
+                          <>
+                            <td>{formatTime(result.duration)}</td>
+                            <td>
+                              {values.key ? keyLabel(values.key) : '—'}
+                              {values.keySource === 'user' ? (
+                                <small className="kb-flag-user">
+                                  yours · detected {result.key ? keyLabel(result.key) : 'none'}
+                                </small>
+                              ) : (
+                                result.key &&
+                                result.keyEvidence === 'tentative' && (
+                                  <small
+                                    className="alab-flag"
+                                    title={`Close call. Check by ear: the alternative is ${keyLabel(result.alternative)}.`}
+                                  >
+                                    tentative · or {keyLabel(result.alternative)}
+                                  </small>
+                                )
+                              )}
+                            </td>
+                            <td>{values.camelot || '—'}</td>
+                            <td>
+                              {values.bpm === null ? '—' : formatBpm(values.bpm)}
+                              {values.bpmSource !== 'detected' ? (
+                                <small className="kb-flag-user">
+                                  {SOURCE_LABEL[values.bpmSource].toLowerCase()} · detected{' '}
+                                  {result.bpm ?? 'none'}
+                                </small>
+                              ) : (
+                                result.bpm !== null &&
+                                result.tempoEvidence !== 'supported' && (
+                                  <small className="alab-flag">{result.tempoEvidence}</small>
+                                )
+                              )}
+                            </td>
+                            <td>{result.rmsDb === null ? '—' : `${result.rmsDb} dB RMS`}</td>
+                            <td className="alab-note">
+                              {row.user?.notes && (
+                                <span className="kb-row-notes">{row.user.notes} </span>
+                              )}
+                              {result.alternative && `Alt. ${keyLabel(result.alternative)}. `}
+                              {result.note}
+                              {row.userFrom && ` Your values from ${row.userFrom}.`}
+                            </td>
+                            <td className="kb-actions">
+                              <button
+                                type="button"
+                                className="kb-icon"
+                                disabled={!playable}
+                                aria-pressed={audition.id === id && audition.playing}
+                                aria-label={
+                                  playable
+                                    ? `${audition.id === id && audition.playing ? 'Pause' : 'Play'} ${file.name}`
+                                    : `${file.name}: choose the source file again to listen`
+                                }
+                                title={
+                                  playable
+                                    ? 'Listen to the original audio'
+                                    : 'No audio is available for this row. Add the source file to listen or re-measure.'
+                                }
+                                onClick={() => void toggleAudition(row)}
+                              >
+                                {audition.id === id && audition.playing ? (
+                                  <Pause size={15} aria-hidden="true" />
+                                ) : (
+                                  <Play size={15} aria-hidden="true" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                className="kb-icon"
+                                aria-expanded={editing === id}
+                                aria-label={`Adjust key and tempo for ${file.name}`}
+                                title="Adjust key and tempo"
+                                onClick={() => setEditing(editing === id ? null : id)}
+                              >
+                                <SlidersHorizontal size={15} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                className="kb-icon"
+                                disabled={!playable}
+                                aria-label={`Separate stems of ${file.name}`}
+                                title={
+                                  playable
+                                    ? 'Continue in Stem Separator'
+                                    : 'Add the source file to separate it'
+                                }
+                                onClick={() => toSeparator(row)}
+                              >
+                                <Layers size={15} aria-hidden="true" />
+                              </button>
+                            </td>
+                          </>
+                        ) : (
+                          <td colSpan={7} className="alab-note">
+                            {status === 'queued' && 'Waiting'}
+                            {status === 'analyzing' && (
+                              <span className="alab-status">
+                                <LoaderCircle className="alab-spin" size={14} aria-hidden="true" />{' '}
+                                Measuring…
+                              </span>
+                            )}
+                            {status === 'error' && <span className="alab-bad">{result?.note}</span>}
+                          </td>
+                        )}
+                      </tr>,
+                      editing === id && status === 'done' && (
+                        <tr key={`${id}-edit`} className="kb-edit-row">
+                          <td colSpan={8}>
+                            <CorrectionEditor
+                              row={row}
+                              onClose={() => setEditing(null)}
+                              onChange={(user) => {
+                                update(id, { user, userFrom: undefined });
+                                if (user) trackSiteEventOnce(`${id}:corrected`, 'keybpm_corrected');
+                              }}
+                            />
+                          </td>
+                        </tr>
+                      ),
+                    ];
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
         {storageNote && (
           <p className="kb-storage-note" role="status">
             {storageNote}
           </p>
         )}
-        {!running && hints.size > 0 && (
-          <details className="kb-related">
-            <summary>Key suggestions for related exercises ({hints.size})</summary>
-            <p>
-              Only use these guesses if the exercises share a key. Each clip has too few notes to
-              establish its own key. These suggestions come from other tracks in this scan and stay
-              out of saved results and exports.
-            </p>
-            <ul>
-              {Array.from(hints, ([row, hint]) => (
-                <li key={row.id}>
-                  {row.file.name} — <strong>{hint.key}</strong> ({hint.count} of {hint.total}{' '}
-                  detected keys agree)
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-        {rows.length === 0 ? (
-          <p className="alab-empty">
-            No tracks yet. Add a song or try the example; each result appears here as it is
-            measured.
-          </p>
-        ) : (
-          <div
-            className="alab-table-wrap"
-            role="region"
-            aria-label="Track analysis results"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (
-                event.target !== event.currentTarget ||
-                !['ArrowLeft', 'ArrowRight'].includes(event.key)
-              )
-                return;
-              const region = event.currentTarget;
-              if (region.scrollWidth <= region.clientWidth) return;
-              event.preventDefault();
-              region.scrollBy({ left: event.key === 'ArrowRight' ? 80 : -80 });
-            }}
-          >
-            <table className="alab-table kb-table">
-              <thead>
-                <tr>
-                  <th scope="col">Track</th>
-                  <th scope="col">Length</th>
-                  <th scope="col">Key</th>
-                  <th scope="col">Camelot</th>
-                  <th scope="col">BPM</th>
-                  <th scope="col">Level</th>
-                  <th scope="col">Notes</th>
-                  <th scope="col">
-                    <span className="alab-visually-hidden">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((row) => {
-                  const { id, file, status, result, fromReport, origin } = row;
-                  const values = status === 'done' ? effectiveValues(result, row.user) : null;
-                  const playable = hasAudio(row);
-                  return [
-                    <tr
-                      key={id}
-                      data-status={status}
-                      className={focusRow?.id === id ? 'is-focused' : undefined}
-                    >
-                      <th scope="row" title={file.name}>
-                        {status === 'done' ? (
-                          <button
-                            type="button"
-                            className="kb-row-name"
-                            aria-current={focusRow?.id === id ? 'true' : undefined}
-                            onClick={() => setFocusId(id)}
-                          >
-                            {file.name}
-                          </button>
-                        ) : (
-                          file.name
-                        )}
-                        {origin && (
-                          <small className="alab-flag">
-                            {origin.label === file.name
-                              ? `From ${origin.from || 'another tool'}`
-                              : origin.label}
-                          </small>
-                        )}
-                        {fromReport && (
-                          <small className="alab-flag">Report · audio not included</small>
-                        )}
-                        {row.audioNotSaved && (
-                          <small className="alab-flag">Saved result · audio not kept</small>
-                        )}
-                      </th>
-                      {status === 'done' ? (
-                        <>
-                          <td>{formatTime(result.duration)}</td>
-                          <td>
-                            {values.key ? keyLabel(values.key) : '—'}
-                            {values.keySource === 'user' ? (
-                              <small className="kb-flag-user">
-                                yours · detected {result.key ? keyLabel(result.key) : 'none'}
-                              </small>
-                            ) : (
-                              result.key &&
-                              result.keyEvidence === 'tentative' && (
-                                <small
-                                  className="alab-flag"
-                                  title={`Close call. Check by ear: the alternative is ${keyLabel(result.alternative)}.`}
-                                >
-                                  tentative · or {keyLabel(result.alternative)}
-                                </small>
-                              )
-                            )}
-                          </td>
-                          <td>{values.camelot || '—'}</td>
-                          <td>
-                            {values.bpm === null ? '—' : formatBpm(values.bpm)}
-                            {values.bpmSource !== 'detected' ? (
-                              <small className="kb-flag-user">
-                                {SOURCE_LABEL[values.bpmSource].toLowerCase()} · detected{' '}
-                                {result.bpm ?? 'none'}
-                              </small>
-                            ) : (
-                              result.bpm !== null &&
-                              result.tempoEvidence !== 'supported' && (
-                                <small className="alab-flag">{result.tempoEvidence}</small>
-                              )
-                            )}
-                          </td>
-                          <td>{result.rmsDb === null ? '—' : `${result.rmsDb} dB RMS`}</td>
-                          <td className="alab-note">
-                            {row.user?.notes && (
-                              <span className="kb-row-notes">{row.user.notes} </span>
-                            )}
-                            {result.alternative && `Alt. ${keyLabel(result.alternative)}. `}
-                            {result.note}
-                            {row.userFrom && ` Your values from ${row.userFrom}.`}
-                          </td>
-                          <td className="kb-actions">
-                            <button
-                              type="button"
-                              className="kb-icon"
-                              disabled={!playable}
-                              aria-pressed={audition.id === id && audition.playing}
-                              aria-label={
-                                playable
-                                  ? `${audition.id === id && audition.playing ? 'Pause' : 'Play'} ${file.name}`
-                                  : `${file.name}: choose the source file again to listen`
-                              }
-                              title={
-                                playable
-                                  ? 'Listen to the original audio'
-                                  : 'No audio is available for this row. Add the source file to listen or re-measure.'
-                              }
-                              onClick={() => void toggleAudition(row)}
-                            >
-                              {audition.id === id && audition.playing ? (
-                                <Pause size={15} aria-hidden="true" />
-                              ) : (
-                                <Play size={15} aria-hidden="true" />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              className="kb-icon"
-                              aria-expanded={editing === id}
-                              aria-label={`Adjust key and tempo for ${file.name}`}
-                              title="Adjust key and tempo"
-                              onClick={() => setEditing(editing === id ? null : id)}
-                            >
-                              <SlidersHorizontal size={15} aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              className="kb-icon"
-                              disabled={!playable}
-                              aria-label={`Separate stems of ${file.name}`}
-                              title={
-                                playable
-                                  ? 'Continue in Stem Separator'
-                                  : 'Add the source file to separate it'
-                              }
-                              onClick={() => toSeparator(row)}
-                            >
-                              <Layers size={15} aria-hidden="true" />
-                            </button>
-                          </td>
-                        </>
-                      ) : (
-                        <td colSpan={7} className="alab-note">
-                          {status === 'queued' && 'Waiting'}
-                          {status === 'analyzing' && (
-                            <span className="alab-status">
-                              <LoaderCircle className="alab-spin" size={14} aria-hidden="true" />{' '}
-                              Measuring…
-                            </span>
-                          )}
-                          {status === 'error' && <span className="alab-bad">{result?.note}</span>}
-                        </td>
-                      )}
-                    </tr>,
-                    editing === id && status === 'done' && (
-                      <tr key={`${id}-edit`} className="kb-edit-row">
-                        <td colSpan={8}>
-                          <CorrectionEditor
-                            row={row}
-                            onClose={() => setEditing(null)}
-                            onChange={(user) => {
-                              update(id, { user, userFrom: undefined });
-                              if (user) trackSiteEventOnce(`${id}:corrected`, 'keybpm_corrected');
-                            }}
-                          />
-                        </td>
-                      </tr>
-                    ),
-                  ];
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="alab-note">
-          Need the parts? <Link to="/stem-separator">Stem Separator</Link> splits a song into
-          vocals, drums, bass and other instruments and renders practice mixes. Read{' '}
-          <Link to="/guides/find-song-key-and-bpm">
-            how to read key estimates and half/double BPM
+        <nav className="kb-section-nav" aria-label="Music tools">
+          <Link to="/tuner" state={{ songKey: shown?.key }}>
+            <AudioLines size={16} aria-hidden="true" /> Live instrument tuner
           </Link>
-          . <Link to="/tools/key-bpm">Formats, privacy &amp; limits</Link>. Reference:{' '}
-          <Link to="/keys">all 24 keys</Link> and <Link to="/bpm">every tempo</Link>.
-        </p>
+          <Link to="/tuner#scales" state={{ songKey: shown?.key }}>
+            <Piano size={16} aria-hidden="true" /> {shown?.key ? 'Practice ' + shown.key : 'Scales'}
+          </Link>
+          <Link to="/guides/find-song-key-and-bpm">
+            Check by ear <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </nav>
+        <details className="kb-help">
+          <summary>Tips, formats and key references</summary>
+          <p>
+            Choose a section with bass, chords or melody. Drums alone can give a tempo without a
+            clear key.
+          </p>
+          <Link to="/tools/key-bpm">Formats, privacy &amp; limits</Link> ·{' '}
+          <Link to="/keys">All 24 keys</Link> · <Link to="/bpm">Tempo guide</Link>
+        </details>
         <ToolFeedback tool="Key & BPM" />
       </div>
     </AudioLabShell>

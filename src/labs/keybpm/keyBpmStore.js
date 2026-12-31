@@ -62,6 +62,7 @@ export function rowRecord(row, order, keepAudio) {
     order,
     file: audio ? row.file : meta(row.file),
     hasAudio: audio,
+    ...(audio && row.peaks ? { peaks: row.peaks } : {}),
     // Work in progress restores as waiting, so Resume can run it again.
     status: row.status === 'analyzing' ? 'queued' : row.status,
     result: row.result || null,
@@ -145,6 +146,12 @@ export function hydrateRow(record) {
   const [track] = report.tracks;
   return {
     ...base,
+    ...(record.hasAudio &&
+    Array.isArray(record.peaks) &&
+    record.peaks.length === 200 &&
+    record.peaks.every((n) => Number.isInteger(n) && n >= 0 && n <= 100)
+      ? { peaks: record.peaks }
+      : {}),
     result: track.result,
     measuredAt: track.measuredAt,
     ...(track.user ? { user: track.user } : {}),
