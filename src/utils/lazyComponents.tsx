@@ -136,6 +136,7 @@ export const VoxPage = lazyPage(() => import('../labs/vox/VoxPage'));
 export const LyricPage = lazyPage(() => import('../labs/lyric/LyricPage'));
 export const CleanPage = lazyPage(() => import('../labs/clean/CleanPage'));
 export const GuideIndex = lazyPage(() => import('@pages/MusicResources'), 'GuideIndex');
+export const GuitarChordLibraryPage = lazyPage(() => import('@pages/GuitarChordLibraryPage'));
 export const GuideArticle = lazyPage(() => import('@pages/MusicResources'), 'GuideArticle');
 export const ToolDetailsPage = lazyPage(() => import('@pages/MusicResources'), 'ToolDetailsPage');
 export const VisitPage = lazyPage(() => import('@pages/MusicResources'), 'VisitPage');

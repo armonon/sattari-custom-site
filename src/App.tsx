@@ -40,6 +40,7 @@ import {
   StudioBookingStatus,
   ShopPage,
   GuideIndex,
+  GuitarChordLibraryPage,
   GuideArticle,
   ToolDetailsPage,
   VisitPage,
@@ -75,6 +76,7 @@ const localPage = (path: string, pageKey: string): RouteDefinition => ({
 // browser downloads before hydrating is always the page the router renders.
 const ROUTES: RouteDefinition[] = [
   { path: '/guides', page: GuideIndex },
+  { path: '/guides/guitar-chords', page: GuitarChordLibraryPage },
   { path: '/guides/:slug', page: GuideArticle },
   { path: '/tools/:tool', page: ToolDetailsPage },
   { path: '/keys', page: KeyIndex },

@@ -157,6 +157,9 @@ function SongLibrary({ records, onChoose, onUpload, progress, onDaily }) {
             Your own little practice room, one phrase at a time.
           </p>
           <div className="lh-welcome-actions">
+            <Link className="loop-button loop-button-secondary" to="/guides/guitar-chords">
+              Guitar chord library <ArrowRight size={16} aria-hidden="true" />
+            </Link>
             <a className="loop-button loop-button-purple" href="#lj-songbook-title">
               Find your first song <ArrowRight size={17} />
             </a>

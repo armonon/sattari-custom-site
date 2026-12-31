@@ -168,7 +168,15 @@ for (const url of urls) {
       doc.querySelector('meta[property="og:image"]').content
     );
   }
-  if (path.startsWith('/guides/')) {
+  if (path === '/guides') {
+    assert.ok(urls.includes(origin + '/guides/guitar-chords'), 'Missing chord library sitemap URL');
+    assert.ok(doc.querySelector('a[href="/guides/guitar-chords"]'), 'Missing guide index chord link');
+  }
+  if (path === '/guides/guitar-chords') {
+    assert.ok(doc.querySelectorAll('.chord-index-diagram').length >= 48, 'Missing chord diagrams');
+    assert.match(doc.querySelector('h1').textContent, /guitar chord library/i);
+  }
+  if (path.startsWith('/guides/') && path !== '/guides/guitar-chords') {
     const article = entities.find((item) => item['@type'] === 'Article');
     assert.equal(article?.mainEntityOfPage, url, `${path}: article canonical`);
     assert.equal(article?.isPartOf?.['@id'], websites[0]['@id']);

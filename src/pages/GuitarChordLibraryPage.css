@@ -1,0 +1,134 @@
+.chord-index {
+  --chord-dot: #73608f;
+}
+html[data-theme='night'] .chord-index {
+  --chord-dot: #c9b1e8;
+}
+.chord-index-controls {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1.25fr;
+  gap: 12px;
+}
+.chord-index-controls label {
+  font-size: 14px;
+  font-weight: 600;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.chord-index-controls input,
+.chord-index-controls select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  padding: 11px 12px;
+  color: var(--resource-ink);
+  background: var(--resource-card);
+  border: 1px solid var(--resource-line);
+  border-radius: 7px;
+}
+.chord-index-toolbar {
+  margin: 20px 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  color: var(--resource-muted);
+  font-size: 13px;
+}
+.chord-index-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chord-index-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 12px;
+}
+.resource-page .chord-index-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  padding: 12px 8px;
+  border: 1px solid var(--resource-line);
+  border-radius: 9px;
+  background: var(--resource-card);
+}
+.resource-page .chord-index-card h2 {
+  font-size: 19px;
+  margin: 0 0 2px;
+}
+.resource-page .chord-index-card p {
+  font-size: 11px;
+  min-height: 32px;
+  line-height: 1.35;
+  margin: 0;
+}
+.chord-index-diagram {
+  display: block;
+  width: 100%;
+  max-width: 154px;
+  color: var(--resource-ink);
+}
+.chord-index-diagram line {
+  stroke: currentColor;
+  opacity: 0.72;
+}
+.chord-index-diagram text {
+  fill: currentColor;
+  font: 10px sans-serif;
+}
+.chord-index-diagram .chord-index-mute {
+  font-size: 17px;
+}
+.chord-index-dot {
+  fill: var(--chord-dot);
+}
+.chord-index-open {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.chord-index-frets {
+  font-size: 11px;
+  color: var(--resource-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chord-index-more,
+.chord-index-empty button {
+  display: block;
+  margin: 24px auto;
+  padding: 12px 18px;
+  background: var(--resource-card);
+  color: var(--resource-ink);
+  border: 1px solid var(--resource-line);
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.resource-page .chord-index-note {
+  margin: 28px 0 14px;
+  max-width: 760px;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .chord-index-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .chord-index-controls label:first-child {
+    grid-column: 1 / -1;
+  }
+  .chord-index-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

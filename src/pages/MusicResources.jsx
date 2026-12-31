@@ -61,6 +61,7 @@ export function Page({
   image,
   category = 'Sattari Music',
   type = 'website',
+  guidesBreadcrumb = false,
 }) {
   const { pathname } = useLocation();
   return (
@@ -75,7 +76,9 @@ export function Page({
       <StructuredData
         data={breadcrumbSchema([
           { name: 'Sattari Music', path: '/' },
-          ...(type === 'article' ? [{ name: 'Music Guides', path: '/guides' }] : []),
+          ...(type === 'article' || guidesBreadcrumb
+            ? [{ name: 'Music Guides', path: '/guides' }]
+            : []),
           { name: title, path: pathname },
         ])}
       />
@@ -183,6 +186,13 @@ export function GuideIndex() {
           Open the free tuner <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
+      <section className="guide-group" aria-labelledby="guitar-chord-library-link">
+        <h2 id="guitar-chord-library-link">Guitar chord library</h2>
+        <p>Explore hundreds of visual chord diagrams, with three shapes for each chord.</p>
+        <Link className="resource-action" to="/guides/guitar-chords">
+          Browse all guitar chords <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+      </section>
       <GuideBrowser />
     </Page>
   );

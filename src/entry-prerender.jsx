@@ -27,6 +27,7 @@ export function getPrerenderRoutes(inventory) {
       ...musicGuides.map((guide) => `/guides/${guide.slug}`),
       ...Object.values(toolDetails).map(toolReferencePath),
     ].map((path) => [path, 'src/pages/MusicResources.jsx']),
+    ['/guides/guitar-chords', 'src/pages/GuitarChordLibraryPage.jsx'],
     ...referencePaths.map((path) => [path, 'src/pages/MusicReference.jsx']),
     ['/', 'src/pages/HomePage.jsx'],
     ['/about', 'src/components/AboutPage.jsx'],
