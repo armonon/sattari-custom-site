@@ -399,6 +399,7 @@ const practiceGuides = [
       },
     ],
     related: [
+      '/guides/guitar-chords',
       '/tools/learn',
       '/product/classic-nylon-string-guitar',
       '/guides/how-to-separate-vocals-drums-bass',

@@ -261,6 +261,7 @@ export const guitarTuningGuide = {
     },
   ],
   related: [
+    '/guides/guitar-chords',
     '/tuner/guitar',
     '/guides/how-to-use-the-sattari-live-tuner',
     '/guides/how-to-tune-a-bass-guitar',

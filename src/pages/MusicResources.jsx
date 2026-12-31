@@ -31,6 +31,7 @@ const guidePath = (guide) => `/guides/${guide.slug}`;
 const sectionId = (index) => `guide-section-${index + 1}`;
 function labelFor(path) {
   const resourceLabels = {
+    '/guides/guitar-chords': 'Guitar chord chart and diagrams',
     '/tuner': 'Open the live instrument tuner',
     '/keys': 'Notes and chords for all 24 keys',
     '/bpm': 'Tempo reference: every BPM',
@@ -59,6 +60,8 @@ export function Page({
   description,
   children,
   image,
+  imageWidth,
+  imageHeight,
   category = 'Sattari Music',
   type = 'website',
   guidesBreadcrumb = false,
@@ -71,6 +74,8 @@ export function Page({
         description={description}
         url={absoluteUrl(pathname)}
         image={image}
+        imageWidth={imageWidth}
+        imageHeight={imageHeight}
         type={type}
       />
       <StructuredData
@@ -188,7 +193,9 @@ export function GuideIndex() {
       </div>
       <section className="guide-group" aria-labelledby="guitar-chord-library-link">
         <h2 id="guitar-chord-library-link">Guitar chord library</h2>
-        <p>Explore hundreds of visual chord diagrams, with three shapes for each chord.</p>
+        <p>
+          Find 756 guitar chord diagrams, with three positions per chord and a left-handed view.
+        </p>
         <Link className="resource-action" to="/guides/guitar-chords">
           Browse all guitar chords <ArrowRight size={18} aria-hidden="true" />
         </Link>

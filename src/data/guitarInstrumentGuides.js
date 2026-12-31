@@ -71,6 +71,7 @@ export const guitarInstrumentGuides = [
       },
     ],
     related: [
+      '/guides/guitar-chords',
       '/guides/how-to-change-acoustic-guitar-strings',
       '/guides/nylon-vs-steel-string-guitar',
       '/guides/how-to-choose-an-electric-guitar',

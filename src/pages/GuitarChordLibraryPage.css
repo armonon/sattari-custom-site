@@ -116,11 +116,6 @@ html[data-theme='night'] .chord-index {
   font-weight: 600;
   cursor: pointer;
 }
-.resource-page .chord-index-note {
-  margin: 28px 0 14px;
-  max-width: 760px;
-  font-size: 14px;
-}
 @media (max-width: 600px) {
   .chord-index-controls {
     grid-template-columns: 1fr 1fr;
@@ -130,5 +125,104 @@ html[data-theme='night'] .chord-index {
   }
   .chord-index-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.chord-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 0 0 24px;
+  font-size: 15px;
+}
+.chord-jumps a,
+.chord-help a,
+.chord-chart button,
+.chord-clear {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chord-help,
+.chord-chart,
+.chord-chart details,
+.chord-index-controls {
+  scroll-margin-top: 110px;
+}
+.chord-help,
+.chord-chart {
+  margin-top: 40px;
+  border-top: 1px solid var(--resource-line);
+  padding-top: 32px;
+}
+.chord-help p,
+.chord-chart p {
+  max-width: 72ch;
+}
+.chord-help h3 {
+  margin: 26px 0 8px;
+  font-size: 19px;
+}
+.chord-chart details {
+  border-bottom: 1px solid var(--resource-line);
+}
+.chord-chart summary {
+  cursor: pointer;
+  padding: 16px 0;
+  font-weight: 600;
+}
+.chord-chart ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.chord-chart li {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.chord-chart li:nth-child(odd) {
+  background: var(--resource-card);
+}
+.chord-chart code {
+  font: 14px/1.6 monospace;
+  white-space: pre;
+  color: var(--resource-ink);
+}
+.chord-chart button,
+.chord-clear {
+  background: none;
+  border: 0;
+  color: var(--resource-ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 6px 0;
+}
+.chord-clear {
+  margin-bottom: 16px;
+}
+.chord-chart button {
+  text-decoration: none;
+  font-weight: 600;
+}
+.chord-chart button:hover {
+  text-decoration: underline;
+}
+.chord-chart button small {
+  display: block;
+  color: var(--resource-muted);
+  font-weight: 400;
+}
+@media (max-width: 760px) {
+  .chord-chart li {
+    grid-template-columns: 1fr auto;
+  }
+  .chord-chart button {
+    grid-row: span 3;
+  }
+  .chord-chart code {
+    font-size: 13px;
   }
 }

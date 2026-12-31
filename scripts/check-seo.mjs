@@ -178,6 +178,38 @@ for (const url of urls) {
   if (path === '/guides/guitar-chords') {
     assert.ok(doc.querySelectorAll('.chord-index-diagram').length >= 48, 'Missing chord diagrams');
     assert.match(doc.querySelector('h1').textContent, /guitar chord library/i);
+    const collection = entities.find((item) => item['@type'] === 'CollectionPage');
+    assert.equal(collection?.url, url);
+    assert.equal(collection.description, description);
+    assert.equal(collection.mainEntity.numberOfItems, 12);
+    assert.equal(collection.mainEntity.itemListElement.length, 12);
+    for (const family of collection.mainEntity.itemListElement) {
+      const section = doc.getElementById(new URL(family.url).hash.slice(1));
+      assert.equal(section.querySelector('summary').textContent, family.name);
+      assert.equal(section.querySelectorAll('li').length, 21);
+      for (const row of section.querySelectorAll('li')) {
+        assert.equal(
+          new Set([...row.querySelectorAll('code')].map((el) => el.textContent)).size,
+          3
+        );
+      }
+    }
+    const preview = collection.primaryImageOfPage.url;
+    assert.equal(doc.querySelector('meta[property="og:image"]').content, preview);
+    assert.equal(doc.querySelector('meta[name="twitter:image"]').content, preview);
+    await access('dist' + new URL(preview).pathname);
+  }
+  if (
+    [
+      '/guides/learn-guitar-from-a-song',
+      '/guides/how-to-tune-a-guitar',
+      '/guides/choose-a-beginner-acoustic-guitar',
+    ].includes(path)
+  ) {
+    assert.ok(
+      doc.querySelector('a[href="/guides/guitar-chords"]'),
+      path + ': missing chord reference'
+    );
   }
   if (path.startsWith('/guides/') && path !== '/guides/guitar-chords') {
     const article = entities.find((item) => item['@type'] === 'Article');
