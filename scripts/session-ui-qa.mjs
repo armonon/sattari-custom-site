@@ -84,16 +84,26 @@ try {
         .getByText('Session Integrity QA', { exact: true })
         .first()
         .waitFor({ state: 'attached' });
-      const navigate = (name) =>
+      const mobile = viewport.width <= 760;
+      const mode = (name) =>
         page
-          .getByRole('navigation', { name: 'STEMDECK workspaces' })
-          .getByRole('button', { name, exact: true })
-          .click();
+          .getByRole('navigation', {
+            name: mobile ? 'Mobile studio modes' : 'Sattari Songboard workspaces',
+          })
+          .getByRole('button', { name, exact: true });
+      const section = (name) =>
+        page
+          .getByRole('navigation', { name: 'Songboard mobile sections' })
+          .getByRole('button', { name, exact: true });
+      const navigate = async (name) => {
+        if (!mobile) return mode(name).click();
+        if (name === 'Library') return section('Bounce').click();
+        if (!(await mode('Perform').isVisible())) await section('Studio').click();
+        await mode(name === 'Arrange' ? 'Edit' : name).click();
+      };
       const overflows = () =>
         page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-      const mixerToggle = page
-        .getByRole('navigation', { name: 'STEMDECK workspaces' })
-        .getByRole('button', { name: 'Mixer', exact: true });
+      const mixerToggle = mode(mobile ? 'Mix' : 'Mixer');
       for (const view of ['Perform', 'Library', 'Arrange']) {
         await navigate(view);
         await page.screenshot({ path: `${output}/${viewport.width}-${view}.png` });
@@ -111,7 +121,7 @@ try {
           6,
           'one mixer channel per imported track'
         );
-        await mixerToggle.click();
+        await (mobile ? mode('Perform') : mixerToggle).click();
         await dock.waitFor({ state: 'detached' });
       }
       await page.getByRole('button', { name: 'Select clip QA melody', exact: true }).waitFor();
