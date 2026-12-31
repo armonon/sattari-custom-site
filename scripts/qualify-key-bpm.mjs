@@ -61,6 +61,22 @@ report.fixtures = fixtures.map((f) => ({
   sha256: createHash('sha256').update(f.buffer).digest('hex'),
   provenance: 'Original deterministic synthesis in this script',
 }));
+async function localContext(options) {
+  const context = await browser.newContext({ ...options, serviceWorkers: 'block' });
+  await context.route('**/*', (route) => {
+    const request = route.request();
+    if (
+      new URL(request.url()).origin !== origin.origin ||
+      !['GET', 'HEAD'].includes(request.method()) ||
+      request.postDataBuffer()
+    )
+      return route.abort();
+    return route.continue();
+  });
+  await context.routeWebSocket('**/*', (socket) => socket.close());
+  return context;
+}
+
 const browser = await playwright[engine].launch({
   headless: true,
   ...(process.env.CHROMIUM_EXECUTABLE && engine === 'chromium'
@@ -70,7 +86,7 @@ const browser = await playwright[engine].launch({
 });
 report.browserVersion = browser.version();
 try {
-  const context = await browser.newContext({
+  const context = await localContext({
     viewport: { width: 1440, height: 1000 },
     acceptDownloads: true,
   });
@@ -142,7 +158,7 @@ try {
   const beforeReport = JSON.parse(await readFile(savedPath, 'utf8'));
   assert.equal(beforeReport.tracks.length, 4);
   // A fresh browser context has no old page state/storage; use the actual file picker.
-  const reopenedContext = await browser.newContext({
+  const reopenedContext = await localContext({
     viewport: { width: 1440, height: 1000 },
     acceptDownloads: true,
   });
@@ -347,7 +363,7 @@ try {
   report.checks.push({ name: 'Separate live tuner, song analyzer and old bookmarks', pass: true });
   const phone = await localContext({
     viewport: { width: 390, height: 844 },
-    isMobile: true,
+    isMobile: engine !== 'firefox',
     hasTouch: true,
   });
   const analyzer = await phone.newPage();
